@@ -21,6 +21,8 @@ Expect `PASS · 42 train / 14 test · mirror invariant · synthetic textures onl
 
 The report check verifies all eight confusion matrices, paired counts and the generated HTML. Use `uv run --locked python report.py --from-results` to rebuild the page from the recorded JSON alone. Running without flags assembles a new report from a full experiment. Regenerated timing labels use the local operating system and CPU architecture.
 
+The [per-class chart](docs/expressions.svg) comes from the same JSON file. Run `uv run --locked python chart.py --check` to verify the chart, or drop `--check` to redraw it after updating the results.
+
 ## Reproduce the main result
 
 ```bash

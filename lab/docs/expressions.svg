@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="450" viewBox="0 0 880 450" role="img" aria-labelledby="title desc">
+<title id="title">镜像核 v2 在七种表情上的识别结果</title>
+<desc id="desc">FER2013 各类召回率。高兴 86.0%，惊讶 75.7%，中性 58.0%，厌恶 54.1%，愤怒 52.2%，悲伤 50.5%，恐惧 43.5%。</desc>
+<rect width="880" height="450" rx="22" fill="#112d32"/>
+<g font-family="system-ui, sans-serif" fill="#f9fcf9">
+<text x="32" y="44" font-weight="650" font-size="25">哪种表情最好认？</text>
+<text x="848" y="43" font-size="17" text-anchor="end" fill="#bed9d3">FER2013   /   Mirror kernel v2</text>
+<path d="M32 67H848M32 390H848" stroke="#376064"/>
+<text x="34" y="106" font-size="21">高兴</text>
+<rect x="112" y="90" width="468" height="17" rx="5" fill="#284a4f"/>
+<rect x="112" y="90" width="402.57" height="17" rx="5" fill="#88e1c2"/>
+<text x="670" y="106" font-size="21" text-anchor="end" font-weight="650">86.0%</text>
+<text x="847" y="106" font-size="18" text-anchor="end" fill="#c0d6da">1,526 / 1,774</text>
+<text x="34" y="150" font-size="21">惊讶</text>
+<rect x="112" y="134" width="468" height="17" rx="5" fill="#284a4f"/>
+<rect x="112" y="134" width="354.24" height="17" rx="5" fill="#88e1c2"/>
+<text x="670" y="150" font-size="21" text-anchor="end" font-weight="650">75.7%</text>
+<text x="847" y="150" font-size="18" text-anchor="end" fill="#c0d6da">629 / 831</text>
+<text x="34" y="194" font-size="21">中性</text>
+<rect x="112" y="178" width="468" height="17" rx="5" fill="#284a4f"/>
+<rect x="112" y="178" width="271.39" height="17" rx="5" fill="#92c5dc"/>
+<text x="670" y="194" font-size="21" text-anchor="end" font-weight="650">58.0%</text>
+<text x="847" y="194" font-size="18" text-anchor="end" fill="#c0d6da">715 / 1,233</text>
+<text x="34" y="238" font-size="21">厌恶</text>
+<rect x="112" y="222" width="468" height="17" rx="5" fill="#284a4f"/>
+<rect x="112" y="222" width="252.97" height="17" rx="5" fill="#92c5dc"/>
+<text x="670" y="238" font-size="21" text-anchor="end" font-weight="650">54.1%</text>
+<text x="847" y="238" font-size="18" text-anchor="end" fill="#c0d6da">60 / 111</text>
+<text x="34" y="282" font-size="21">愤怒</text>
+<rect x="112" y="266" width="468" height="17" rx="5" fill="#284a4f"/>
+<rect x="112" y="266" width="244.26" height="17" rx="5" fill="#92c5dc"/>
+<text x="670" y="282" font-size="21" text-anchor="end" font-weight="650">52.2%</text>
+<text x="847" y="282" font-size="18" text-anchor="end" fill="#c0d6da">500 / 958</text>
+<text x="34" y="326" font-size="21">悲伤</text>
+<rect x="112" y="310" width="468" height="17" rx="5" fill="#284a4f"/>
+<rect x="112" y="310" width="236.44" height="17" rx="5" fill="#92c5dc"/>
+<text x="670" y="326" font-size="21" text-anchor="end" font-weight="650">50.5%</text>
+<text x="847" y="326" font-size="18" text-anchor="end" fill="#c0d6da">630 / 1,247</text>
+<text x="34" y="370" font-size="21">恐惧</text>
+<rect x="112" y="354" width="468" height="17" rx="5" fill="#284a4f"/>
+<rect x="112" y="354" width="203.38" height="17" rx="5" fill="#92c5dc"/>
+<text x="670" y="370" font-size="21" text-anchor="end" font-weight="650">43.5%</text>
+<text x="847" y="370" font-size="18" text-anchor="end" fill="#c0d6da">445 / 1,024</text>
+<text x="34" y="426" font-size="17" fill="#bed9d3">条形长度表示该类照片中认对的比例</text>
+<text x="847" y="427" text-anchor="end" font-size="20" fill="#88e1c2">共认对 4,505 / 7,178 张</text>
+</g></svg>

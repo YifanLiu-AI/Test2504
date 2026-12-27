@@ -35,4 +35,5 @@ jobs:
           uvx ruff@0.17.8 format --check .
       - run: uv run --locked python demo.py
       - run: uv run --locked python report.py --check
+      - run: uv run --locked python chart.py --check
       - run: uv run --locked python -m unittest discover -v

@@ -146,7 +146,7 @@ class SessionReporter:
         sampled_logs = log_lines[-self.sample_size :]
 
         analysis = None
-        if sampled_logs:
+        if mode != "offline" and sampled_logs:
             analysis = self.analyzer.analyze_emotion_logs(sampled_logs)
 
         return {
@@ -163,7 +163,7 @@ class SessionReporter:
     def _to_markdown(snapshot: dict[str, Any]) -> str:
         db_stats = snapshot.get("db_stats", {})
         memory_stats = snapshot.get("memory_stats", {})
-        analysis_text = snapshot.get("analysis_text") or "未生成（缺少 API Key 或日志为空）"
+        analysis_text = snapshot.get("analysis_text") or "未生成（离线模式、未配置分析或日志为空）"
 
         return "\n".join(
             [

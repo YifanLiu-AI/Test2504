@@ -1,0 +1,62 @@
+{
+  "enet_b0_8_va_mtl.onnx": [
+    "https://raw.githubusercontent.com/sb-ai-lab/EmotiEffLib/8de2d590c5d6174cd6c381848db64da54daff46f/models/affectnet_emotions/onnx/enet_b0_8_va_mtl.onnx",
+    16049834,
+    "7ce9d6dd5b82b260bc19bfe7822a6ffa1abb6011"
+  ],
+  "enet_b2_7.onnx": [
+    "https://raw.githubusercontent.com/sb-ai-lab/EmotiEffLib/8de2d590c5d6174cd6c381848db64da54daff46f/models/affectnet_emotions/onnx/enet_b2_7.onnx",
+    30774088,
+    "cdd6a6070b72ed2e59e15e810ae0ecdbcb0f7626"
+  ],
+  "mbf_va_mtl.onnx": [
+    "https://raw.githubusercontent.com/sb-ai-lab/EmotiEffLib/8de2d590c5d6174cd6c381848db64da54daff46f/models/affectnet_emotions/onnx/mbf_va_mtl.onnx",
+    8251681,
+    "194db927ec135679e5cd0a267c5605e2e9d68e7e"
+  ],
+  "mobilevit_va_mtl.onnx": [
+    "https://raw.githubusercontent.com/sb-ai-lab/EmotiEffLib/8de2d590c5d6174cd6c381848db64da54daff46f/models/affectnet_emotions/onnx/mobilevit_va_mtl.onnx",
+    39424166,
+    "bed5781a1af9924536638ac3786603e124ee900e"
+  ],
+  "0.tar": [
+    "https://huggingface.co/datasets/clip-benchmark/wds_fer2013/resolve/9399b94167523fe5c40b3a857e24ef931ee4395b/test/0.tar",
+    9830400,
+    "93ad8bd1ee8d7c931ab1a1372ac56dd5b4ea65dbaac19acd42ef149bfbdccbb8"
+  ],
+  "1.tar": [
+    "https://huggingface.co/datasets/clip-benchmark/wds_fer2013/resolve/9399b94167523fe5c40b3a857e24ef931ee4395b/test/1.tar",
+    9789440,
+    "f3f57b2079c42d1c94da4688fd8313e150f146f704f73798c1d57880c4fd2006"
+  ],
+  "2.tar": [
+    "https://huggingface.co/datasets/clip-benchmark/wds_fer2013/resolve/9399b94167523fe5c40b3a857e24ef931ee4395b/test/2.tar",
+    9758720,
+    "17ee8ee8c2721fa95deb24c04045592f76f1d8337e4812ff11301986ab47372c"
+  ],
+  "3.tar": [
+    "https://huggingface.co/datasets/clip-benchmark/wds_fer2013/resolve/9399b94167523fe5c40b3a857e24ef931ee4395b/test/3.tar",
+    9666560,
+    "3df05541304fbdb05baefcac6782762e95da58dbdefdce328b28ef8ca25ecde7"
+  ],
+  "train-0.tar": [
+    "https://huggingface.co/datasets/clip-benchmark/wds_fer2013/resolve/9399b94167523fe5c40b3a857e24ef931ee4395b/train/0.tar",
+    39168000,
+    "2fc629c5823a77e81548fade683222de996e3cde49fff0f3a4948cca6c335a4e"
+  ],
+  "train-1.tar": [
+    "https://huggingface.co/datasets/clip-benchmark/wds_fer2013/resolve/9399b94167523fe5c40b3a857e24ef931ee4395b/train/1.tar",
+    39188480,
+    "9c48fe85963c0761a2bfcde17e2a3db89f293c871974ab860b7f1653c6633967"
+  ],
+  "train-2.tar": [
+    "https://huggingface.co/datasets/clip-benchmark/wds_fer2013/resolve/9399b94167523fe5c40b3a857e24ef931ee4395b/train/2.tar",
+    38932480,
+    "b31f11ff320eab1899f1759e3187d661b39ba6dbbfb1f4993c14641445dd8c30"
+  ],
+  "train-3.tar": [
+    "https://huggingface.co/datasets/clip-benchmark/wds_fer2013/resolve/9399b94167523fe5c40b3a857e24ef931ee4395b/train/3.tar",
+    38656000,
+    "637b7e1c066615c1ab5e47034ebf1e36499f8c7989137e7e8b1b5e76b2984040"
+  ]
+}

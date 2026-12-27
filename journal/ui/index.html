@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>EmotiSense · 情绪日志</title>
+  <style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="pen" viewBox="0 0 24 24"><path d="m3 21 5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16zM15 5l4 4"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="glass" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="cameraIcon" viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true" width="39" height="39" viewBox="0 0 40 40">
+    <g transform="rotate(-8 20 20)" stroke="#283935" stroke-width="1.8">
+      <rect x="6" y="4" width="28" height="33" rx="7" fill="#fdfcf8"/>
+      <rect x="6" y="2" width="28" height="32" rx="7" fill="#ffce5c"/>
+      <path d="M4 11h5M4 17h5M4 23h5M17 13v3m8-3v3m-11 4q7 10 14 0" fill="none" stroke-linecap="round" stroke-width="2.3"/>
+    </g></svg>EmotiSense</div>
+  <nav aria-label="日志工具">
+    <button id="demo" class="plain">看看示例</button>
+    <button id="importButton" class="plain"><svg><use href="#up"/></svg>导入</button>
+    <button id="backup" class="secondary"><svg><use href="#down"/></svg>备份整本</button>
+    <input id="importFile" type="file" accept=".txt,.log,.json" hidden>
+  </nav>
+</header>
+<div id="demoStrip" class="strip" hidden>正在翻看虚构的示例。这里的修改只供体验。<button id="exitDemo">回到我的日志</button></div>
+<div id="warning" class="strip" role="alert" hidden></div>
+<main id="book" inert>
+  <aside>
+    <section class="calendar" aria-label="按日期翻阅">
+      <div class="calHead"><h2 id="month"></h2><button class="icon" id="prevMonth" aria-label="上个月"><svg><use href="#left"/></svg></button><button class="icon next" id="nextMonth" aria-label="下个月"><svg><use href="#left"/></svg></button></div>
+      <div class="week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div id="calendar"></div>
+      <div class="calFoot"><span id="monthTotal"></span><button id="today" class="plain">回到今天</button></div>
+      <details class="jump"><summary>前往指定日期</summary><label>选择日期<input type="date" id="jump" min="1000-01-01" max="9999-12-31"></label></details>
+    </section>
+    <section class="cameraPanel" id="cameraPanel">
+      <div class="cameraTitle"><span class="dot"></span><b>自动记录</b><span id="power">已关闭</span></div>
+      <div id="preview" hidden><video muted playsinline></video><div id="live"></div></div>
+      <p id="explain">开启后，表情有变化时会自动记一笔。画面只在本机处理。</p>
+      <button id="toggleCamera" class="secondary wide"><svg><use href="#cameraIcon"/></svg><span>开始自动记录</span></button>
+      <p id="deviceNote" hidden>切到别的标签页或离开此页会停止。相机不录音，不保存画面。</p>
+    </section>
+    <p class="local" id="local">正在打开本机日志…</p>
+  </aside>
+  <article>
+    <div class="dayHead">
+      <div><div class="eyebrow" id="overline">我的情绪日志</div><h1 id="date"></h1></div>
+      <button class="primary" id="write"><svg><use href="#pen"/></svg>记一笔</button>
+    </div>
+    <div id="facts"></div>
+    <div class="searchRow">
+      <label class="search"><svg><use href="#glass"/></svg><input type="search" id="search" maxlength="100" aria-label="搜索所有日期" placeholder="搜索整本日志"></label>
+      <select id="source" aria-label="筛选记录来源"><option value="all">全部来源</option><option value="manual">手记</option><option value="camera">自动记录</option><option value="legacy">旧日志</option></select>
+    </div>
+    <div id="entries"></div>
+    <div id="blank" hidden>
+      <svg viewBox="0 0 280 164" width="235" aria-hidden="true">
+        <defs><clipPath id="page"><rect x="18" y="3" width="244" height="158" rx="79"/></clipPath></defs>
+        <g clip-path="url(#page)"><path fill="#e7f0ed" d="M0 0h280v165H0z"/>
+        <g stroke="#ecae38" stroke-width="3" stroke-linecap="round"><path d="M142 17v9m-32-1 4 8m54-1 5-8m-80 21-8-6m107 6 7-5"/></g>
+        <circle cx="141" cy="80" r="43" fill="#ffce5c"/>
+        <path d="M129 70v6m23-6v6m-21 9q11 12 22-1" fill="none" stroke="#283935" stroke-width="4" stroke-linecap="round"/>
+        <path fill="#95bba6" d="M0 100Q34 74 92 99T210 91T281 115V175H0z"/>
+        <path fill="#588673" d="M0 84Q50 74 139 123T280 101V180H0z"/>
+        <path fill="#2f6055" d="M0 138Q77 130 138 110T280 112V180H0z"/>
+        <path fill="none" stroke="#f7edc6" stroke-width="2" stroke-linecap="round" d="M70 133l-3-5m10 5v-4m139-10 2-4m-8 8-2-5M90 109l2-4"/></g>
+      </svg>
+      <h2 id="blankTitle">今天，想记下点什么？</h2>
+      <p id="blankNote"></p><button id="emptyAction" class="secondary"></button>
+    </div>
+    <button id="more" class="secondary wide" hidden>再看 40 条</button>
+    <section id="weekView" hidden aria-labelledby="weekHeading"><div class="line"><h2 id="weekHeading">这七天</h2><small id="weekInfo"></small></div><div id="weekBars"></div></section>
+    <div id="dayEnd"><button id="exportDay" class="plain"><svg><use href="#down"/></svg>导出当天的文字日志</button></div>
+  </article>
+</main>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <form id="compose">
+    <div class="line"><h2 id="editorTitle">记一笔</h2><button type="button" class="icon" data-close aria-label="取消编辑"><svg><use href="#close"/></svg></button></div>
+    <label class="field">时间<input type="datetime-local" required id="when" step="1" min="1000-01-01T00:00:00" max="9999-12-31T23:59:59"></label>
+    <p id="original" hidden></p>
+    <fieldset id="picker"><legend>此刻的心情</legend><div id="moods"></div>
+      <input id="feeling" autocomplete="off" maxlength="40" aria-label="自定义心情" placeholder="或者写自己的感受，比如「如释重负」">
+    </fieldset>
+    <label class="field"><span>发生了什么？</span><textarea id="note" name="note" rows="4" maxlength="1000" placeholder="可以只写一句话，也可以只选心情。"></textarea></label>
+    <p class="error" id="editorError" role="alert"></p>
+    <div id="confirmDelete" hidden><p>要从这本日志中删除这一条吗？</p><button id="keep" class="secondary" type="button">保留</button> <button id="remove" class="danger" type="button">确定删除</button></div>
+    <div class="line" id="editActions"><button id="askDelete" class="plain dangerText" type="button">删除这条</button>
+    <button class="primary push" id="save" type="submit"><svg><use href="#check"/></svg>保存</button></div>
+  </form>
+</dialog>
+<dialog id="previewImport" aria-labelledby="importTitle">
+  <div class="line"><h2 id="importTitle">合并到我的日志</h2><button data-close class="icon" aria-label="取消导入"><svg><use href="#close"/></svg></button></div>
+  <p id="importCount"></p><div id="examples"></div><p>已有记录会保留，包括你后来改过的备注。</p>
+  <p class="error" id="importError" role="alert"></p>
+  <div class="line"><button class="secondary" data-close>取消</button><button id="confirmImport" class="primary">确认导入</button></div>
+</dialog>
+<dialog id="notice" aria-labelledby="noticeTitle"><h2 id="noticeTitle">提示</h2><p id="message"></p><button data-close class="primary">知道了</button></dialog>
+<div role="status" id="toast" hidden></div>
+<script type="text/plain" id="workerSource">/*WORKER*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

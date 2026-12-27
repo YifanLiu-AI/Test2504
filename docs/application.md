@@ -1,23 +1,26 @@
-# EmotiSense 实时应用
+# 继续使用 v3 检测器
 
-[回到镜像核实验](../README.md)
+[新版情绪日志](../README.md) · [导入 v3 数据](log_analysis.md) · [旧版环境](../legacy/)
 
-## 旧应用与实验环境分开
+旧版的 OpenCV 窗口、深度学习检测器和会话报告仍在 [src/emotisense/](../src/emotisense/)。它们使用独立的 Python 3.11 环境，首次安装可能需要数 GB 下载。只想看旧日志时，可以直接导入，不需要安装这个环境。
 
-| 路径 | 用途 | Python |
-|---|---|---|
-| [lab/](../lab/) | 静态裁剪图分类、合成演示、离线评测 | 3.12 |
-| [src/emotisense/](../src/emotisense/) | 实时检测、SQLite 日志和会话报告 | 3.10–3.11 |
-| [scripts/](../scripts/) | 旧版数据准备、训练与发行打包 | 打包使用 3.11 |
+在仓库根目录先查看 [config.yaml](../config.yaml)。下列自检与离线报告不会主动打开相机。
 
-从仓库根目录运行应用测试，不需要安装训练框架。
+```bash
+uv run --project legacy --python 3.11 python main.py doctor
+uv run --project legacy --python 3.11 python main.py report --mode offline
+```
+
+运行下面这条会打开旧版实时检测窗口，并访问摄像头。选择 `hsemotion` 等可选检测器时需要 `models` 依赖组，部分检测器在第一次使用时会下载权重。
+
+```bash
+uv run --project legacy --python 3.11 --extra models python main.py run
+```
+
+数据路径默认是 `data/emotions.db` 和 `data/emotion.log`。会话报告输出到 `outputs/reports/`。旧版外部分析默认关闭。同时开启 `api.enabled` 并配置服务后，旧版实时模式可能把日志发送给外部服务。新版单文件页面无需密钥。
+
+维护旧版逻辑时可以单独运行轻量测试。
 
 ```bash
 uv run --no-project --python 3.11 --with pytest==8.4.2 --with pyyaml==6.0.3 --with python-dotenv==1.2.1 python -m pytest -q tests
 ```
-
-若需旧版应用，先阅读 [配置](../config.yaml)，再从仓库根目录运行 `uv run --python 3.11 python main.py doctor`。该环境含较大的机器学习依赖。显式的 `--check-camera` 会访问摄像头；无参数运行应用会启动实时检测。最新源码的 `report --mode offline` 跳过外部分析器，历史发行版行为可能不同。实时模式启用外部分析且配置有效时可能向服务商发送日志，处理个人数据前请核对授权与配置。
-
-## 贡献
-
-算法改动请附开发集指标、推理耗时、逐类退步和复现命令。应用问题请提供 Python 版本、运行命令和最小脱敏输入。不要附上个人照片、原始日志、数据库、密钥或模型权重。源代码沿用 [MIT](../LICENSE)，数据和第三方权重由各自的授权条款约束。

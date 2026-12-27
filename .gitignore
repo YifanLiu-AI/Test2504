@@ -35,3 +35,18 @@ outputs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local notebooks and exports
+.tmp/
+emotion_log.txt
+!examples/emotion_log.txt
+EmotiSense-*.json
+backup*.json
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.onnx
+*.npz
+**/models/

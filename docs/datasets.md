@@ -1,16 +1,18 @@
+> Optional v3 tools · [Environment](../legacy/README.md) · [Journal](../README.md)
+
 # Datasets
 
 ## Download Emotion Datasets from Hugging Face
 
 ```bash
 # CLI mode (recommended)
-uv run --extra train hf download mrm8488/fer2013 --repo-type dataset --local-dir data/raw/fer2013
+uv run --project legacy --python 3.11 --extra train hf download mrm8488/fer2013 --repo-type dataset --local-dir data/raw/fer2013
 
 # Preset: FER2013
-uv run python scripts/download_datasets.py --preset fer2013 --local-dir data/raw
+uv run --project legacy --python 3.11 --extra train scripts/download_datasets.py --preset fer2013 --local-dir data/raw
 
 # Custom dataset repo
-uv run python scripts/download_datasets.py \
+uv run --project legacy --python 3.11 --extra train scripts/download_datasets.py \
   --repo-id your-org/your-emotion-dataset \
   --repo-type dataset \
   --local-dir data/raw

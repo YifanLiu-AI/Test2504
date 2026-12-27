@@ -1,0 +1,62 @@
+{
+  "format": "emotisense.journal/1",
+  "entries": [
+    {
+      "id": "example-afternoon",
+      "at": "2025-03-08T15:46:00",
+      "source": "manual",
+      "label": "如释重负",
+      "note": "终于算对了，出去散个步。",
+      "score": null
+    },
+    {
+      "id": "example-change",
+      "at": "2025-03-08T11:08:00",
+      "source": "camera",
+      "label": "生气",
+      "note": "这道题到底是哪里算错了？",
+      "score": null,
+      "feeling": "困惑"
+    },
+    {
+      "id": "example-visit",
+      "at": "2025-03-08T10:24:00",
+      "source": "camera",
+      "label": "惊讶",
+      "note": "没想到昨天寄的东西今天就到了。",
+      "score": null
+    },
+    {
+      "id": "example-first",
+      "at": "2025-03-08T09:12:00",
+      "source": "camera",
+      "label": "平静",
+      "note": "戴上耳机，开始写第一段。",
+      "score": null
+    },
+    {
+      "id": "example-walk",
+      "at": "2025-03-07T12:03:00",
+      "source": "manual",
+      "label": "开心",
+      "note": "午饭后散步，绕着湖走了一圈。",
+      "score": null
+    },
+    {
+      "id": "example-letter",
+      "at": "2025-03-05T18:33:00",
+      "source": "manual",
+      "label": "惊讶",
+      "note": "收到了远方寄来的明信片。",
+      "score": null
+    },
+    {
+      "id": "example-old",
+      "at": "2025-03-03T10:38:46",
+      "source": "legacy",
+      "label": "happy",
+      "note": "",
+      "score": 98
+    }
+  ]
+}

@@ -1,48 +1,62 @@
-.PHONY: sync sync-train lint format test check run doctor report download-data download-data-hf train-face finetune-emotion docker-build docker-run release-bundle
+.PHONY: sync run build test legacy-test lint check release-bundle docker-build docker-run
+.PHONY: sync-train doctor report download-data download-data-hf train-face finetune-emotion format
+
+UV = uv run --locked
+V3 = uv run --project legacy --python 3.11
+TRAIN = $(V3) --extra train
+RUFF = uvx ruff@0.17.8
 
 sync:
-	uv sync
-
-sync-train:
-	uv sync --extra train --extra models --extra dev
-
-lint:
-	uv run --no-project --with ruff ruff check main.py scripts src tests
-
-format:
-	uv run --no-project --with ruff ruff format main.py scripts src tests
-
-test:
-	PYTHONPATH=src uv run --no-project --with pytest --with pyyaml --with python-dotenv pytest -q tests
-
-check: lint test
+	uv sync --locked
 
 run:
-	uv run python main.py
+	$(UV) python -m journal
 
-doctor:
-	uv run python main.py doctor --check-camera
+build:
+	$(UV) python -m journal.build
 
-report:
-	uv run python main.py report --mode offline
+test:
+	$(UV) python scripts/test.py
 
-download-data:
-	uv run python scripts/download_datasets.py --preset fer2013 --local-dir data/raw
+legacy-test:
+	uv run --no-project --python 3.11 --with pytest==8.4.2 --with pyyaml==6.0.3 --with python-dotenv==1.2.1 python -m pytest -q tests
 
-download-data-hf:
-	uv run --extra train hf download mrm8488/fer2013 --repo-type dataset --local-dir data/raw/fer2013
+lint:
+	$(RUFF) check main.py journal scripts src tests
+	$(RUFF) format --check main.py journal scripts/import_cascades.py scripts/release_bundle.py scripts/test.py
 
-train-face:
-	uv run python scripts/train_yolo_face.py --model yolov26n.pt --data configs/datasets/face_detection.yaml --device 0
+format:
+	$(RUFF) format main.py journal scripts/import_cascades.py scripts/release_bundle.py scripts/test.py
 
-finetune-emotion:
-	uv run python scripts/finetune_emotion.py --data-root data/processed/emotion_cls --device cuda
+check: test lint legacy-test
+
+release-bundle: test
+	$(UV) python scripts/release_bundle.py
 
 docker-build:
 	docker compose build
 
 docker-run:
-	docker compose run --rm emotisense
+	docker compose up --build
 
-release-bundle:
-	python3 scripts/release_bundle.py
+# Optional v3 runtime and training scripts
+sync-train:
+	uv sync --project legacy --python 3.11 --extra train --extra models --extra dev
+
+doctor:
+	$(V3) python main.py doctor
+
+report:
+	$(V3) python main.py report --mode offline
+
+download-data:
+	$(TRAIN) python scripts/download_datasets.py --preset fer2013 --local-dir data/raw
+
+download-data-hf:
+	$(TRAIN) hf download mrm8488/fer2013 --repo-type dataset --local-dir data/raw/fer2013
+
+train-face:
+	$(TRAIN) python scripts/train_yolo_face.py --model yolov26n.pt --data configs/datasets/face_detection.yaml --device 0
+
+finetune-emotion:
+	$(TRAIN) python scripts/finetune_emotion.py --data-root data/processed/emotion_cls --device cuda

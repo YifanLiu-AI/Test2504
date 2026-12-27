@@ -1,24 +1,29 @@
-name: Release
-
+name: Journal release
 on:
   push:
-    tags:
-      - "v*"
-
+    tags: ["v*"]
+permissions:
+  contents: read
 jobs:
-  bundle-and-release:
-    runs-on: ubuntu-latest
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          python-version: "3.11"
-      - name: Build release bundles
-        run: python scripts/release_bundle.py
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          files: |
-            dist/*
+          python-version: "3.12"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24"
+      - run: python scripts/test.py
+      - run: python scripts/release_bundle.py
+      - run: |
+          test "v$(python -c 'from journal import __version__; print(__version__)')" = "$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}

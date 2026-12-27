@@ -6,6 +6,14 @@
 
 [中文实验记录](docs/实验记录.md) · [Results JSON](results.json) · [Downloadable report](EmotiSense.html) · [Training recipe](train_v2.py) · [Data manifest](assets.json)
 
+## Try the journal
+
+[Open the product guide](../README.md) to record a day, or [see the English walkthrough](../docs/English.md). The single-file journal uses a compact quadratic mirror kernel. It carries quantized coefficients, with no training images. It matched 4,329 of 7,178 cropped FER2013 labels (60.31%). The larger research model reported below matched 4,505 (62.76%).
+
+[Browser implementation](../journal/vision/expression.js) · [Training code](browser_model.py) · [Cropped and framed results](browser-results.json)
+
+With the verified data and Node.js 22+, run `uv run --locked python check_frames.py --check` to compare the JavaScript classifier with the recorded matrix. Add `--frames` to run the embedded worker with a synthetic surround and face localization.
+
 ## Run something first
 
 From the **lab** directory with [uv](https://docs.astral.sh/uv/), run the following. No face photos, weights, camera, tokens or GPU are required. The initial dependency install needs a connection.

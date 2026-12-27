@@ -1,26 +1,18 @@
-#!/usr/bin/env python
-"""CLI entry for EmotiSense."""
+"""Default to the local journal. Keep explicit v3 commands available."""
 
-from __future__ import annotations
-
-import logging
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
-
-from emotisense.cli import main as cli_main
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-logger = logging.getLogger(__name__)
-
 
 def main() -> None:
-    try:
-        cli_main()
-    except Exception as exc:
-        logger.error("Unexpected error: %s", exc, exc_info=True)
-        raise
+    if len(sys.argv) > 1 and sys.argv[1] in ("doctor", "run", "report", "--config", "legacy"):
+        if sys.argv[1] == "legacy":
+            sys.argv.pop(1)
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+        from emotisense.cli import main as launch
+    else:
+        from journal.__main__ import main as launch
+    launch()
 
 
 if __name__ == "__main__":

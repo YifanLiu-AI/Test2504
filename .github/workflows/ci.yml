@@ -1,26 +1,69 @@
-name: CI
+name: Journal checks
 
 on:
   push:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  quality:
-    runs-on: ubuntu-latest
+  journal:
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11"]
+        include:
+          - {os: ubuntu-24.04, python: "3.10", node: "22"}
+          - {os: macos-15-intel, python: "3.12", node: "24"}
+          - {os: windows-2025, python: "3.13", node: "24"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+      PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install uv
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: ${{ matrix.node }}
+      - run: python -m pip install uv==0.9.29
+      - run: uv sync --locked
+      - run: uv run --locked python scripts/test.py
+      - run: uv run --locked python scripts/release_bundle.py
+      - if: runner.os == 'Linux'
         run: |
-          python -m pip install --upgrade pip
-          pip install uv
-      - name: Lint
-        run: uv run --no-project --with ruff ruff check main.py scripts src tests
-      - name: Test
-        run: PYTHONPATH=src uv run --no-project --with pytest --with pyyaml --with python-dotenv pytest -q tests
+          sh scripts/install.sh --check
+          uvx ruff@0.17.8 check journal main.py scripts src tests
+          uvx ruff@0.17.8 format --check main.py journal scripts/import_cascades.py scripts/test.py scripts/release_bundle.py
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check the locally served page
+        run: |
+          docker compose config --quiet
+          docker compose up --build --detach
+          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8765/ | cmp - EmotiSense.html
+      - if: always()
+        run: docker compose down
+  legacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.11"
+      - run: python -m pip install uv==0.9.29
+      - run: uv run --no-project --with pytest==8.4.2 --with pyyaml==6.0.3 --with python-dotenv==1.2.1 python -m pytest -q tests

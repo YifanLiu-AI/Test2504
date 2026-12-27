@@ -58,7 +58,7 @@ product:
 
 # DeepSeek API Settings
 api:
-  enabled: true
+  enabled: false
   model: "deepseek-chat"
   endpoint: "https://api.deepseek.com/v1/chat/completions"
   analysis_prompt: "分析以下情绪检测数据，找出主要情绪趋势和重要变化点：\n"

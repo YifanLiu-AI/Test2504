@@ -1,71 +1,70 @@
-#!/usr/bin/env python3
-"""Create portable release bundles under dist/."""
+"""Package the journal from an explicit allowlist. Use Python 3.10+."""
 
 from __future__ import annotations
 
+import gzip
 import hashlib
+import io
+import sys
 import tarfile
 import zipfile
 from pathlib import Path
 
-import tomllib
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
-EXCLUDES = {".git", ".venv", ".tmp", "data", "models", "outputs", ".mypy_cache", "__pycache__", ".pytest_cache", ".ruff_cache", "dist"}
+from journal import __version__
+from journal.build import verify
 
-
-def is_excluded(path: Path, root: Path) -> bool:
-    parts = path.relative_to(root).parts
-    return (
-        any(part in EXCLUDES for part in parts)
-        or path.is_symlink()
-        or (path.name.startswith(".env") and path.name != ".env.example")
-        or path.suffix.lower() in {".db", ".sqlite", ".sqlite3", ".npz", ".onnx", ".log", ".pt", ".pth"}
-    )
-
-
-def sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+INCLUDE = (
+    "EmotiSense.html",
+    "LICENSE",
+    "examples/week.json",
+    "examples/emotion_log.txt",
+    "docs/quickstart.txt",
+)
 
 
-def main() -> None:
-    root = Path(__file__).resolve().parents[1]
-    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    name = pyproject["project"]["name"]
-    version = pyproject["project"]["version"]
+def contents(root=ROOT):
+    for name in INCLUDE:
+        path = root / name
+        if path.is_symlink() or not path.is_file() or path.resolve() != path.absolute():
+            raise ValueError(f"Expected a regular file: {name}")
+        yield name, path.read_bytes()
 
-    dist = root / "dist"
-    dist.mkdir(parents=True, exist_ok=True)
 
-    base = f"{name}-{version}"
-    tar_path = dist / f"{base}.tar.gz"
-    zip_path = dist / f"{base}.zip"
-
-    with tarfile.open(tar_path, "w:gz") as tar:
-        for p in root.rglob("*"):
-            if p.is_dir() or is_excluded(p, root):
-                continue
-            tar.add(p, arcname=f"{base}/{p.relative_to(root)}")
-
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for p in root.rglob("*"):
-            if p.is_dir() or is_excluded(p, root):
-                continue
-            zf.write(p, arcname=f"{base}/{p.relative_to(root)}")
-
-    checksum = dist / f"{base}.sha256"
-    checksum.write_text(
-        f"{sha256_of(tar_path)}  {tar_path.name}\n{sha256_of(zip_path)}  {zip_path.name}\n",
-        encoding="utf-8",
-    )
-
-    print(f"Created: {tar_path}")
-    print(f"Created: {zip_path}")
-    print(f"Created: {checksum}")
+def build(root=ROOT):
+    base = f"emotisense-{__version__}"
+    archive = io.BytesIO()
+    tar = io.BytesIO()
+    with (
+        zipfile.ZipFile(archive, "w") as zf,
+        tarfile.open(fileobj=tar, mode="w") as tf,
+    ):
+        for name, data in contents(root):
+            path = f"{base}/{name}"
+            meta = zipfile.ZipInfo(path)
+            meta.create_system = 3
+            meta.external_attr = 0o100644 << 16
+            zf.writestr(meta, data, compress_type=zipfile.ZIP_DEFLATED)
+            entry = tarfile.TarInfo(path)
+            entry.size = len(data)
+            tf.addfile(entry, io.BytesIO(data))
+    return {
+        f"{base}.zip": archive.getvalue(),
+        f"{base}.tar.gz": gzip.compress(tar.getvalue(), mtime=0),
+        "EmotiSense.html": (root / "EmotiSense.html").read_bytes(),
+    }
 
 
 if __name__ == "__main__":
-    main()
+    verify()
+    files = build()
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+    checks = []
+    for filename, payload in files.items():
+        (dist / filename).write_bytes(payload)
+        checks.append(f"{hashlib.sha256(payload).hexdigest()}  {filename}\n")
+        print(filename)
+    (dist / "SHA256SUMS").write_bytes("".join(checks).encode())

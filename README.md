@@ -2,7 +2,7 @@
 
 **在电脑前忙了一天，哪些瞬间让你笑了，哪一刻又皱起了眉头？** EmotiSense 把表情变化记在本机的时间线上。你可以在旁边补一句当时发生的事，过几天再翻回来看看。
 
-[![Journal checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/ci.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/ci.yml) [![Lab checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml) [![Offline HTML](https://img.shields.io/badge/Offline-HTML-386551)](EmotiSense.html) [![MIT](https://img.shields.io/badge/license-MIT-087f73)](LICENSE)
+[![Journal checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/ci.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/ci.yml) [![Lab checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml) [![Offline HTML](docs/badges/offline.svg)](EmotiSense.html) [![MIT](https://img.shields.io/badge/license-MIT-087f73)](LICENSE)
 
 **[下载 EmotiSense.html](https://github.com/YifanLiu-AI/Test2504/raw/refs/heads/main/EmotiSense.html)** · [带回以前的日志](docs/log_analysis.md) · [从源码启动](#从源码启动) · [English](docs/English.md)
 
@@ -58,7 +58,9 @@ uv run --locked python -m journal
 | [lab/](lab/) | 复现七类表情识别实验、逐类结果和误判分析 |
 | [legacy/](legacy/) | 使用 v3 的 Python 应用、报告和训练工具 |
 
-网页使用一个轻量的非神经网络分类器。对同一批 7,178 张已裁剪的 FER2013 测试图，网页版镜像核答对 4,329 张，完整实验版答对 4,505 张，本次对照的 EfficientNet-B0 答对 4,131 张。真实取景还要先找到脸。[看网页模型的单独测试](docs/recognition.md) · [查看完整对照实验](lab/README.md)
+网页用轻量镜像核识别表情，无需神经网络。在同一批 7,178 张已裁好的人脸图上，网页判对 4,329 张（60.31%），完整实验版判对 4,505 张（62.76%），对照的 EfficientNet-B0 判对 4,131 张（57.55%）。真实取景还要先找到脸。最容易认错哪些表情，可以看[逐类结果和取景测试](docs/recognition.md)。
+
+想在自己电脑上核对网页版的成绩？[一次运行两种方法](docs/recognition.md#在同一批图片上比一比)，不用从头训练。
 
 ## 参与开发
 

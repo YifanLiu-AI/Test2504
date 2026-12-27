@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="118" height="20" viewBox="0 0 118 20" role="img" aria-label="FER2013 62.76%">
+  <title>FER2013 62.76%</title>
+  <clipPath id="pill"><rect width="118" height="20" rx="4"/></clipPath>
+  <g clip-path="url(#pill)">
+    <rect width="118" height="20" fill="#4a4f53"/>
+    <rect x="62" width="56" height="20" fill="#047857"/>
+  </g>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" fill="#fff" text-anchor="middle">
+    <text x="31" y="14">FER2013</text>
+    <text x="90" y="14">62.76%</text>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # EmotiSense Lab
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-306998)](pyproject.toml) [![Reproduction checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml) [![Locked with uv](https://img.shields.io/badge/dependencies-uv.lock-542f87)](uv.lock) [![FER2013 accuracy](https://img.shields.io/badge/FER2013-62.76%25-047857)](results.json)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-306998)](pyproject.toml) [![Reproduction checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml) [![Locked with uv](../docs/badges/uv.svg)](uv.lock) [![FER2013 accuracy](../docs/badges/accuracy.svg)](results.json)
 
 **Can hand-built image descriptors compete with a pretrained expression classifier?** We combine overlapping gradient histograms and two scales of binary texture patterns in a mirror-invariant kernel. Both training and prediction use NumPy and Pillow. Neural models are optional comparisons.
 
@@ -14,7 +14,19 @@
 
 With the verified data and Node.js 22+, run `uv run --locked python check_frames.py --check` to compare the JavaScript classifier with the recorded matrix. Add `--frames` to run the embedded worker with a synthetic surround and face localization.
 
-## Run something first
+## Compare the shipped journal with EfficientNet-B0
+
+From `lab/` with [uv](https://docs.astral.sh/uv/) and Node.js 22 or later, run one command. It downloads four test shards and one B0 checkpoint, about 55 MB in addition to the Python environment. It uses the JavaScript classifier included with the journal and needs no training data or GPU. ONNX Runtime is used only for the B0 reference.
+
+```bash
+uv run --locked --extra neural python head_to_head.py --fetch --check
+```
+
+The journal matched 4,329 labels and B0 matched 4,131 on the same 7,178 crops. The journal alone was right on 1,294, B0 alone on 1,096. Both were right on 3,035 and both missed 1,753. The paired difference was **+2.76 percentage points** (95% image bootstrap interval +1.42 to +4.08). On the first occurrence of each unique grayscale crop the difference was +2.78 points. See the [paired counts](journal-vs-b0.json) and [implementation](head_to_head.py).
+
+Omit `--fetch` to work from cached files. Add `--json` to send aggregates to stdout or `--v2` to include your locally trained v2 weights. With `--check`, status 0 indicates a match, 1 reports a difference, and 2 indicates missing inputs or an execution error. No camera is involved. These are labels on aligned crops. In particular, the journal missed more anger and disgust examples than B0 did.
+
+## Try the training code on synthetic data
 
 From the **lab** directory with [uv](https://docs.astral.sh/uv/), run the following. No face photos, weights, camera, tokens or GPU are required. The initial dependency install needs a connection.
 

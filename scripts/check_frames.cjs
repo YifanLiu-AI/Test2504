@@ -6,6 +6,9 @@ const model = require("../journal/vision/weights.js");
 const rank = require("../journal/vision/expression.js")(model);
 const input = fs.readFileSync(0);
 const withLocator = process.argv.includes("--frames");
+const withPredictions = process.argv.includes("--predictions");
+if (withPredictions && withLocator) throw Error("Use aligned crops for paired scores");
+const predictions = [];
 if (!input.length || input.length % 2305) throw Error("Expected label + 2304 bytes per crop");
 const width = 240, height = 180;
 let detected;
@@ -36,12 +39,14 @@ for (let i = 0; i < input.length; i += 2305) {
   } else scores = rank(pixels);
   const ordered = scores.slice().sort((a,b) => b-a);
   smallMargin += Number(ordered[0] - ordered[1] < .035);
-  matrix[row][scores.indexOf(ordered[0])]++;
+  const predicted = scores.indexOf(ordered[0]);
+  matrix[row][predicted]++;
+  if (withPredictions) predictions.push(predicted);
 }
 const correct = matrix.reduce((s,line,k) => s+line[k], 0);
 const report = { mode: withLocator ? "framed" : "cropped", samples: input.length/2305,
   correct, labels: model.labels, matrix, missing, multiple, smallMargin };
-console.log(JSON.stringify(report, null, 2));
+console.log(JSON.stringify(withPredictions ? { ...report, predictions } : report, null, 2));
 if (process.argv.includes("--check")) {
   const recorded = require("../lab/browser-results.json");
   require("node:assert/strict").deepEqual(report,recorded[report.mode]);

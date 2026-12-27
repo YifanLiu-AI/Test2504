@@ -31,7 +31,7 @@ uv run --locked python -m journal
 ## 已经有 Docker
 
 ```bash
-docker compose up --build
+docker compose up --build --wait
 ```
 
-容器只提供页面，端口映射到 `127.0.0.1:8765`。摄像头与日志仍在浏览器端。结束时运行 `docker compose down`。
+命令会等到页面可以访问后再返回。打开 `http://127.0.0.1:8765/`。容器只提供页面，端口映射到 `127.0.0.1:8765`。摄像头与日志仍在浏览器端。结束时运行 `docker compose down`。

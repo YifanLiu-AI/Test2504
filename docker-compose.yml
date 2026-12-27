@@ -3,6 +3,11 @@ services:
     build: .
     ports:
       - "127.0.0.1:8765:8080"
+    healthcheck:
+      test: ["CMD", "python", "-B", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/', timeout=3).read(1)"]
+      interval: 2s
+      timeout: 5s
+      retries: 12
     read_only: true
     cap_drop: ["ALL"]
     security_opt: ["no-new-privileges:true"]

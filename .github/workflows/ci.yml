@@ -51,8 +51,11 @@ jobs:
       - name: Check the locally served page
         run: |
           docker compose config --quiet
-          docker compose up --build --detach
-          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8765/ | cmp - EmotiSense.html
+          docker compose up --build --detach --wait --wait-timeout 60
+          curl -fsS http://127.0.0.1:8765/ -o "$RUNNER_TEMP/journal.html"
+          cmp "$RUNNER_TEMP/journal.html" EmotiSense.html
+      - if: failure()
+        run: docker compose logs
       - if: always()
         run: docker compose down
   legacy:

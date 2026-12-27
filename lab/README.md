@@ -25,7 +25,7 @@ uv run --locked python report.py --check
 uv run --locked python -m unittest discover -v
 ```
 
-Expect `PASS · 42 train / 14 test · mirror invariant · synthetic textures only`. Five data-dependent tests are opt-in. The demo fits the real kernel on generated patterns and checks flipped predictions. It does **not** estimate facial-expression accuracy. To inspect the recorded experiments without installing Python, open the checked-out `EmotiSense.html` in a browser.
+Expect `PASS · 42 train / 14 test · mirror invariant · synthetic textures only`. Five data-dependent tests are opt-in. The compact model tests also check label order, quantization and reflection symmetry using generated features. The demo fits the real kernel on generated patterns and checks flipped predictions. It does **not** estimate facial-expression accuracy. To inspect the recorded experiments without installing Python, open the checked-out `EmotiSense.html` in a browser.
 
 The report check verifies all eight confusion matrices, paired counts and the generated HTML. Use `uv run --locked python report.py --from-results` to rebuild the page from the recorded JSON alone. Running without flags assembles a new report from a full experiment. Regenerated timing labels use the local operating system and CPU architecture.
 

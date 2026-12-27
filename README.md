@@ -44,7 +44,7 @@ cd Test2504
 uv run --locked python -m journal
 ```
 
-浏览器会打开 `http://127.0.0.1:8765/`。用完按 `Ctrl+C`。双击文件和本机地址各有自己的存储空间，可以用备份在两者间迁移。[安装与排查](docs/installation.md)
+浏览器会打开 `http://127.0.0.1:8765/`。用完按 `Ctrl+C`。双击文件和本机地址各有自己的存储空间，可以用备份在两者间迁移。[安装与排查](docs/installation.md) · [Docker 启动](docs/installation.md#已经有-docker)
 
 ## 这个仓库里有什么？
 

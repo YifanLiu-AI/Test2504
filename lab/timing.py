@@ -1,6 +1,7 @@
 """Repeat latency on the same 256 items, one method at a time."""
 
 import json
+import platform
 import time
 
 import numpy as np
@@ -13,7 +14,7 @@ def main():
     items = list(samples())
     selection = np.random.default_rng(42).permutation(len(items))[:256]
     rows = [items[i] for i in selection]
-    times = {}
+    times = {"_cpu": f"{platform.system()} {platform.machine()} CPU"}
     for name in ["linear", "fisher", "kernel", "v2"]:
         f = load_model(name)
         for _ in range(8):

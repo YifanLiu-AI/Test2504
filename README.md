@@ -14,8 +14,11 @@
 cd lab
 uv sync --locked
 uv run --locked python demo.py
+uv run --locked python report.py --check
 uv run --locked python -m unittest discover -v
 ```
+
+报告检查会核对八组混淆矩阵、配对计数和离线页面。仅凭仓库里的 JSON 即可用 `uv run --locked python report.py --from-results` 重新生成 HTML。
 
 看到 `PASS · 42 train / 14 test · mirror invariant · synthetic textures only` 即可确认训练、求解和翻转一致性检查正常。演示使用合成纹理，不能替代下方的真实数据实验。
 

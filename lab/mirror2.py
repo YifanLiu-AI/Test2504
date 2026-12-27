@@ -18,14 +18,26 @@ def log(*args):
 
 
 def solve(k, b):
-    # In-place float32 SPD solve on macOS. Only the C-order lower triangle is read.
+    """Solve a symmetric system from its lower triangle. The input matrix is scratch."""
+    if (
+        k.dtype != np.float32
+        or not k.flags.c_contiguous
+        or not k.flags.writeable
+        or b.ndim != 2
+        or k.shape != (len(b), len(b))
+        or not len(b)
+        or not b.shape[1]
+    ):
+        raise ValueError(
+            "expected a writable C-order float32 square matrix and 2-D RHS"
+        )
     if sys.platform != "darwin":
-        k = np.tril(k) + np.tril(k, -1).T
+        # Mirror rows into the already allocated upper triangle. Two np.tril
+        # temporaries would each occupy another 2.7 GiB for the full split.
+        for j in range(len(k) - 1):
+            k[j, j + 1 :] = k[j + 1 :, j]
         return np.linalg.solve(k, b)
     lib = ct.CDLL("/System/Library/Frameworks/Accelerate.framework/Accelerate")
-    assert (
-        k.dtype == np.float32 and k.flags.c_contiguous and k.shape == (len(b), len(b))
-    )
     rhs = np.array(b, dtype=np.float32, order="F", copy=True)
     n = ct.c_int(len(b))
     r = ct.c_int(b.shape[1])

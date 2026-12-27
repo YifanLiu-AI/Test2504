@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -15,6 +16,17 @@ from train_v2 import SPEC
 
 
 class MirrorTests(unittest.TestCase):
+    def test_portable_solver_uses_only_lower_triangle(self):
+        a = np.array([[3, np.nan], [1, 4]], dtype="f")
+        b = np.array([[7], [6]], dtype="f")
+        with patch("mirror2.sys.platform", "linux"):
+            np.testing.assert_allclose(solve(a, b), [[2], [1]], atol=1e-6)
+        with self.assertRaises(ValueError):
+            solve(a, b[:, 0])
+        a.setflags(write=False)
+        with self.assertRaises(ValueError):
+            solve(a, b)
+
     def test_inplace_solver(self):
         rng = np.random.default_rng(112)
         a = rng.normal(size=(32, 32)).astype("f")

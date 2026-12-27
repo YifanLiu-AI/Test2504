@@ -23,6 +23,16 @@ uv run --locked python -m journal
 
 macOS 和 Linux 也可用 `sh scripts/install.sh --check` 做快速自检。Windows 可以直接执行上面的 uv 命令。页面不需要 npm 依赖。
 
+## 核对旧日志与报告
+
+在仓库根目录运行这条命令，检查配置、SQLite 写入和报告导出。无需安装旧版界面或启动摄像头。
+
+```bash
+uv run --no-project --python 3.12 --with pytest==8.4.2 --with pyyaml==6.0.3 --with python-dotenv==1.2.1 python -B -m pytest -p no:cacheprovider -q tests
+```
+
+预期看到 `6 passed`。每个用例使用自己的临时目录，跳过本地 `.env`，生成的日志、数据库和报告都留在测试目录内。重复执行两次，报告里的样例仍然只有一条。
+
 ## 文件放在哪里？
 
 ```text

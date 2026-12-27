@@ -64,6 +64,8 @@ uv run --locked python -m journal
 
 ## 参与开发
 
-在仓库根目录运行 `uv run --locked python scripts/test.py`，另需 Node.js 22 或更新版本。测试使用虚构日志和模拟设备。提交问题时，最好附上可复现的操作和一小段虚构数据。
+在仓库根目录运行 `uv run --locked python scripts/test.py`，另需 Node.js 22 或更新版本。测试使用虚构日志和模拟设备。要改旧版数据导入或报告，先跑一次[旧日志检查](docs/DEVELOPMENT.md#核对旧日志与报告)。每个用例都在独立的临时目录读写。
+
+提交问题时，最好附上可复现的操作和一小段虚构数据。
 
 代码采用 [MIT](LICENSE)。人脸检测参数来自 OpenCV，原始声明保留在[参数文件](journal/vision/models.js)和离线页面中。

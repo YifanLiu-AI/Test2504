@@ -6,6 +6,17 @@
 
 [中文实验记录](docs/实验记录.md) · [Results JSON](results.json) · [Downloadable report](EmotiSense.html) · [Training recipe](train_v2.py) · [Data manifest](assets.json)
 
+## Open the results offline
+
+Two files have the same name. Choose the one for the task you have in mind.
+
+| I want to… | Open in a browser |
+|---|---|
+| Explore the confusion matrices and compare methods | [lab/EmotiSense.html](EmotiSense.html) |
+| Write a note or revisit a day in the journal | [EmotiSense.html at the repository root](../EmotiSense.html) |
+
+Both pages work from a downloaded checkout. For the report alone, [download the single HTML file](https://github.com/YifanLiu-AI/Test2504/raw/refs/heads/main/lab/EmotiSense.html). The report contains aggregate counts. No face images, model weights or Python environment are needed to read it.
+
 ## Try the journal
 
 [Open the product guide](../README.md) to record a day, or [see the English walkthrough](../docs/English.md). The single-file journal uses a compact quadratic mirror kernel. It carries quantized coefficients, with no training images. It matched 4,329 of 7,178 cropped FER2013 labels (60.31%). The larger research model reported below matched 4,505 (62.76%).

@@ -64,16 +64,17 @@ def test_session_reporter_exports_json_and_markdown(tmp_path: Path):
     assert md_path.exists()
 
     snapshot = json.loads(json_path.read_text(encoding="utf-8"))
-    assert snapshot["db_stats"]["total_records"] >= 1
+    assert json_path.resolve().parent == tmp_path / "outputs" / "reports"
+    assert md_path.resolve().parent == json_path.resolve().parent
+    assert snapshot["db_stats"]["total_records"] == 1
     assert "happy" in snapshot["db_stats"]["emotions"]
 
 
-
-def test_offline_mode_does_not_call_external_analyzer(tmp_path, monkeypatch):
+def test_offline_mode_does_not_call_external_analyzer(tmp_path):
     from unittest.mock import Mock
 
-    monkeypatch.chdir(tmp_path)
     cfg_file = tmp_path / "config.yaml"
+    # The suite fixture already isolates the report and log directories.
     _write_config(cfg_file)
     cfg = Config(str(cfg_file))
     manager = EmotionDataManager(cfg)

@@ -5,16 +5,22 @@ from __future__ import annotations
 
 import hashlib
 import tarfile
-import tomllib
 import zipfile
 from pathlib import Path
 
-EXCLUDES = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "dist"}
+import tomllib
+
+EXCLUDES = {".git", ".venv", ".tmp", "data", "models", "outputs", ".mypy_cache", "__pycache__", ".pytest_cache", ".ruff_cache", "dist"}
 
 
 def is_excluded(path: Path, root: Path) -> bool:
     parts = path.relative_to(root).parts
-    return any(part in EXCLUDES for part in parts)
+    return (
+        any(part in EXCLUDES for part in parts)
+        or path.is_symlink()
+        or (path.name.startswith(".env") and path.name != ".env.example")
+        or path.suffix.lower() in {".db", ".sqlite", ".sqlite3", ".npz", ".onnx", ".log", ".pt", ".pth"}
+    )
 
 
 def sha256_of(path: Path) -> str:

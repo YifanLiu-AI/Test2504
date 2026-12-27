@@ -67,3 +67,18 @@ def test_session_reporter_exports_json_and_markdown(tmp_path: Path):
     assert snapshot["db_stats"]["total_records"] >= 1
     assert "happy" in snapshot["db_stats"]["emotions"]
 
+
+
+def test_offline_mode_does_not_call_external_analyzer(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    monkeypatch.chdir(tmp_path)
+    cfg_file = tmp_path / "config.yaml"
+    _write_config(cfg_file)
+    cfg = Config(str(cfg_file))
+    manager = EmotionDataManager(cfg)
+    manager.append_to_log("synthetic entry")
+    analyzer = Mock()
+    result = SessionReporter(cfg, analyzer=analyzer).export(manager, mode="offline")
+    assert result["snapshot"]["log_lines"] > 0
+    analyzer.analyze_emotion_logs.assert_not_called()

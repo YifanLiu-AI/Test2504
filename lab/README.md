@@ -1,0 +1,68 @@
+# EmotiSense Lab
+
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-306998)](pyproject.toml) [![Reproduction checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml) [![Locked with uv](https://img.shields.io/badge/dependencies-uv.lock-542f87)](uv.lock) [![FER2013 accuracy](https://img.shields.io/badge/FER2013-62.76%25-047857)](results.json)
+
+**Can hand-built image descriptors compete with a pretrained expression classifier?** We combine overlapping gradient histograms and two scales of binary texture patterns in a mirror-invariant kernel. Both training and prediction use NumPy and Pillow. Neural models are optional comparisons.
+
+[中文实验记录](docs/实验记录.md) · [Results JSON](results.json) · [Downloadable report](EmotiSense.html) · [Training recipe](train_v2.py) · [Data manifest](assets.json)
+
+## Run something first
+
+From the **lab** directory with [uv](https://docs.astral.sh/uv/), run the following. No face photos, weights, camera, tokens or GPU are required. The initial dependency install needs a connection.
+
+```bash
+uv sync --locked
+uv run --locked python demo.py
+uv run --locked python report.py --check
+uv run --locked python -m unittest discover -v
+```
+
+Expect `PASS · 42 train / 14 test · mirror invariant · synthetic textures only`. Five data-dependent tests are opt-in. The demo fits the real kernel on generated patterns and checks flipped predictions. It does **not** estimate facial-expression accuracy. To inspect the recorded experiments without installing Python, open the checked-out `EmotiSense.html` in a browser.
+
+The report check verifies all eight confusion matrices, paired counts and the generated HTML. Use `uv run --locked python report.py --from-results` to rebuild the page from the recorded JSON alone. Running without flags assembles a new report from a full experiment. Regenerated timing labels use the local operating system and CPU architecture.
+
+## Reproduce the main result
+
+```bash
+uv run --locked python fetch.py
+uv run --locked python train_v2.py
+uv run --locked python predict.py --method v2 /path/to/consented-face-crop.jpg
+```
+
+The first command uses curl to retrieve pinned [FER2013 WebDataset](https://huggingface.co/datasets/clip-benchmark/wds_fer2013) shards (about 195 MB) into `.tmp/` and checks their hashes. The second writes `models/v2.npz` and `.tmp/v2.json`. Training is CPU-only. The dense training matrix alone needs about 2.7 GiB. Allow additional RAM for features and the solver, especially outside macOS. The reference machine had 16 GiB.
+
+The last command is optional. Use a centered, square face crop that you have permission to process. Prediction prints the three highest scores. They are uncalibrated label scores. There is no face detector or inference about a person's inner state. Keep crops, reference features and weights out of commits.
+
+## What changed
+
+| Method | Correct / 7,178 | Accuracy | Macro F1 | Median CPU time |
+|---|---:|---:|---:|---:|
+| Mirror kernel v1 | 3,967 | 55.27% | 51.06% | 1.33 ms |
+| EfficientNet-B0 reference | 4,131 | 57.55% | 52.92% | 12.44 ms |
+| **Mirror kernel v2** | **4,505** | **62.76%** | **61.18%** | **8.55 ms** |
+
+Apple M4, one image per request, eight warm-ups followed by the same 256 images. Timing includes preprocessing and excludes model loading, decoding and detection. v2 stores approximately 78 MiB of reference data. It is considerably larger and slower than v1.
+
+- **Split.** Remove 703 training entries identical to a test image and another 1,064 duplicate training entries. Shuffle the remaining 26,942 with seed 42. Use 3,000 for model selection, then refit on the full filtered training set. Keep all test images for the primary metric.
+- **Representation.** Pool 16 gradient orientations over a 6×6 grid (45%). Add oriented uniform binary patterns at radius 2 on a 5×5 grid (30%) and radius 1 on a 4×4 grid (25%). Center, normalize and quantize each reference vector to signed 8-bit values.
+- **Decision.** Average the original and reflected polynomial kernels. For dot product t use 0.14t + 0.6t² + t³ + t⁴. Solve kernel ridge regression with regularization 0.12, then divide scores by class priors raised to 0.25. See [kernel code](multiscale.py).
+- **Limits.** Relative to B0 the improvement was 5.21 percentage points (paired image bootstrap 95% interval 3.87–6.55). Surprise and fear contributed 283 additional hits. Anger and disgust lost 46. Removing duplicate test images left a 5.26-point difference. Development was iterative with earlier test results visible. The comparison uses different training sources, has no subject-level separation and requires independent validation before generalization.
+
+## Rebuild all eight rows
+
+Run in order in a fresh checkout. This also retrieves four optional [EmotiEffLib](https://github.com/sb-ai-lab/EmotiEffLib) baselines, about 95 MB. On a laptop, plug in power and close other compute-heavy jobs before timing. Each script replaces its own generated output.
+
+```bash
+uv sync --locked --extra neural
+uv run --no-sync python fetch.py --neural
+for script in classic nonlinear fisher train_v2 benchmark compare_b0 paired timing report; do
+  uv run --no-sync python "$script.py" || exit 1
+done
+EMOTISENSE_FULL=1 uv run --no-sync python -m unittest discover -v
+```
+
+Compare integer confusion matrices before comparing timings. If a digest check fails, confirm the URL, expected length and upstream revision in the manifest. For missing artifacts, rerun the corresponding training stage. On Windows use the same Python commands individually and set `EMOTISENSE_FULL` in your shell.
+
+## Attribution and contributions
+
+Inspired by [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/). The comparison data and model files remain subject to their upstream terms. No third-party weights or images are distributed here. For changes to the model, report the validation split, feature dimensions, latency samples, regressions by class and the exact command. Please leave private faces and local file paths out of bug reports.

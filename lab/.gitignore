@@ -1,0 +1,8 @@
+.venv/
+.tmp/
+__pycache__/
+*.onnx
+*.tar
+.DS_Store
+.ruff_cache/
+*.npz

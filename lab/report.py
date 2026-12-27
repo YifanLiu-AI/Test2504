@@ -6,6 +6,7 @@ from html import escape
 
 import numpy as np
 
+from benchmark import labels, models
 from fetch import assets, cache, root, weights
 
 
@@ -74,7 +75,14 @@ def assemble():
 
 def render(run):
     results = run["results"]
-    if len(results) != 8 or results[7]["model"] != "Mirror kernel v2":
+    names = [
+        "HOG + LBP + Ridge",
+        "Fisher + Ridge",
+        "Mirror kernel + Ridge",
+        *models,
+        "Mirror kernel v2",
+    ]
+    if run["labels"] != labels or [r["model"] for r in results] != names:
         raise ValueError("expected the eight FER2013 methods in report order")
     v2 = results[7]
     b0 = next(r for r in results if r["model"] == "enet_b0_8_va_mtl")
@@ -93,19 +101,45 @@ def render(run):
             raise ValueError("unexpected confusion matrix")
         f1 = 2 * cm.diagonal() / (cm.sum(0) + cm.sum(1))
         if (
-            not np.isclose(cm.trace() / cm.sum(), row["accuracy"], rtol=0, atol=1e-8)
+            np.shape(row["f1"]) != (7,)
+            or not np.isclose(cm.trace() / cm.sum(), row["accuracy"], rtol=0, atol=1e-8)
             or not np.allclose(f1, row["f1"], rtol=0, atol=1e-8)
             or not np.isclose(f1.mean(), row["macro_f1"], rtol=0, atol=1e-8)
             or not 0 <= row["p50"] <= row["p95"]
             or row["bytes"] <= 0
         ):
             raise ValueError("metrics do not match report data")
+    for row in (fisher, old):
+        if (
+            any(type(row[k]) is not int or row[k] < 0 for k in ("fixed", "lost"))
+            or row["fixed"] > linear["n"] - np.trace(linear["matrix"])
+            or row["lost"] > np.trace(linear["matrix"])
+            or row["fixed"] - row["lost"]
+            != np.trace(row["matrix"]) - np.trace(linear["matrix"])
+        ):
+            raise ValueError("inconsistent changes relative to the linear baseline")
+    if (
+        any(
+            type(pair[k]) is not int or pair[k] < 0
+            for k in ("kernel_only", "mbf_only", "both", "neither")
+        )
+        or sum(pair.values()) != old["n"]
+        or pair["both"] + pair["kernel_only"] != np.trace(old["matrix"])
+        or pair["both"] + pair["mbf_only"] != np.trace(results[3]["matrix"])
+    ):
+        raise ValueError("inconsistent kernel vs MobileFaceNet paired counts")
     diff = np.diag(v2["matrix"]) - np.diag(b0["matrix"])
     for sample in ("all", "unique"):
         counts = pair_v2[sample]
+        fields = ("both", "neither", "mirror_only", "b0_only")
         if (
-            sum(counts[k] for k in ("both", "neither", "mirror_only", "b0_only"))
-            != counts["n"]
+            any(
+                type(counts[k]) is not int or counts[k] < 0
+                for k in (*fields, "n", "mirror", "b0")
+            )
+            or counts["n"] != (7178 if sample == "all" else 7092)
+            or any(counts[k] > pair_v2["all"][k] for k in fields)
+            or sum(counts[k] for k in fields) != counts["n"]
             or counts["both"] + counts["mirror_only"] != counts["mirror"]
             or counts["both"] + counts["b0_only"] != counts["b0"]
             or not np.isclose(
@@ -113,6 +147,9 @@ def render(run):
             )
         ):
             raise ValueError("inconsistent paired counts")
+        lo, hi = counts["bootstrap95"]
+        if not -1 <= lo <= counts["difference"] <= hi <= 1:
+            raise ValueError("invalid paired interval")
     all_counts = pair_v2["all"]
     if (
         all_counts["mirror"] != np.trace(v2["matrix"])

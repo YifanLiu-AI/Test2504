@@ -12,7 +12,21 @@ from fetch import weights
 
 
 def load_model(method):
-    with np.load(weights / (method + ".npz"), allow_pickle=False) as f:
+    scripts = {
+        "linear": "classic",
+        "kernel": "nonlinear",
+        "fisher": "fisher",
+        "v2": "train_v2",
+    }
+    if method not in scripts:
+        raise ValueError("unknown method")
+    path = weights / (method + ".npz")
+    if not path.is_file():
+        chain = "classic.py, then " if method in ("kernel", "fisher") else ""
+        raise ValueError(
+            f"Missing {path.name}. Run fetch.py, then {chain}{scripts[method]}.py in lab/"
+        )
+    with np.load(path, allow_pickle=False) as f:
         if method == "v2":
             from multiscale import Mirror
 
@@ -28,10 +42,8 @@ def load_model(method):
         from nonlinear import map_batch
 
         encode = map_batch
-    elif method == "fisher":
-        from fisher import encode
     else:
-        raise ValueError("unknown method")
+        from fisher import encode
 
     def predict(a):
         x = descriptors(np.stack([a, a[:, ::-1]]))[1]
@@ -70,7 +82,7 @@ def main():
     args = parser.parse_args()
     try:
         score = load_model(args.method)(read_crop(args.crop))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, Image.DecompressionBombError) as exc:
         parser.error(str(exc))
     print(
         json.dumps(

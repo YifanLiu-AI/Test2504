@@ -34,8 +34,12 @@ def samples(train=False):
 
 
 def metrics(y, p):
-    if len(y) == 0 or len(y) != len(p):
+    y, p = np.asarray(y), np.asarray(p)
+    if y.ndim != 1 or y.size == 0 or p.shape != y.shape:
         raise ValueError("empty or unpaired inputs")
+    for ids in (y, p):
+        if ids.dtype.kind not in "iu" or (ids < 0).any() or (ids >= len(labels)).any():
+            raise ValueError("expected integer label indices in the range 0..6")
     cm = np.zeros((7, 7), int)
     np.add.at(cm, (y, p), 1)
     tp = cm.diagonal()

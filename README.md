@@ -37,9 +37,10 @@ uv run --locked python -m unittest discover -v
 ```bash
 uv run --locked python fetch.py
 uv run --locked python train_v2.py
+uv run --locked python replay.py
 ```
 
-输出为 `models/v2.npz` 和 `.tmp/v2.json`。完整八组实验、多平台说明及逐图配对比较见 [复现指南](lab/README.md)。模型保存了训练样本特征，默认排除在 Git 和发行包之外。
+训练生成 `models/v2.npz` 和 `.tmp/v2.json`。[独立复核](lab/replay.py) 会从测试分片重新预测，跳过缓存的预测结果。看到 `MATCH` 和 `0 changed cells` 表示七类混淆矩阵的 49 格与公开记录完全相同。完整八组实验、多平台说明及逐图配对比较见 [复现指南](lab/README.md)。模型保存了训练样本特征，默认排除在 Git 和发行包之外。
 
 ## 旧应用与实验环境分开
 

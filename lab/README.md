@@ -26,12 +26,20 @@ The report check verifies all eight confusion matrices, paired counts and the ge
 ```bash
 uv run --locked python fetch.py
 uv run --locked python train_v2.py
-uv run --locked python predict.py --method v2 /path/to/consented-face-crop.jpg
+uv run --locked python replay.py
 ```
 
 The first command uses curl to retrieve pinned [FER2013 WebDataset](https://huggingface.co/datasets/clip-benchmark/wds_fer2013) shards (about 195 MB) into `.tmp/` and checks their hashes. The second writes `models/v2.npz` and `.tmp/v2.json`. Training is CPU-only. The dense training matrix alone needs about 2.7 GiB. Allow additional RAM for features and the solver, especially outside macOS. The reference machine had 16 GiB.
 
-The last command is optional. Use a centered, square face crop that you have permission to process. Prediction prints the three highest scores. They are uncalibrated label scores. There is no face detector or inference about a person's inner state. Keep crops, reference features and weights out of commits.
+[Replay](replay.py) loads the trained model and recomputes all 7,178 predictions from the verified test shards. It ignores cached predictions. Compare with the committed `results.json` before rebuilding the report.
+
+```text
+MATCH | 4505/7178 | accuracy 62.76% | macro F1 61.18% | 0 changed cells
+```
+
+Exit codes are 0 for an exact match of all 49 confusion matrix cells, 1 for different counts and 2 for missing or invalid inputs. Add `--json` to see each changed cell. Counts can match even when individual errors differ. Different numerical libraries can also move borderline predictions.
+
+For an optional single prediction, use `uv run --locked python predict.py --method v2 /path/to/consented-face-crop.jpg`. Use a centered, square face crop that you have permission to process. Prediction prints the three highest scores. They are uncalibrated label scores. There is no face detector or inference about a person's inner state. Keep crops, reference features and weights out of commits.
 
 ## What changed
 
@@ -50,7 +58,7 @@ Apple M4, one image per request, eight warm-ups followed by the same 256 images.
 
 ## Rebuild all eight rows
 
-Run in order in a fresh checkout. This also retrieves four optional [EmotiEffLib](https://github.com/sb-ai-lab/EmotiEffLib) baselines, about 95 MB. On a laptop, plug in power and close other compute-heavy jobs before timing. Each script replaces its own generated output.
+Run in order in a fresh checkout. This also retrieves four optional [EmotiEffLib](https://github.com/sb-ai-lab/EmotiEffLib) baselines, about 95 MB. On a laptop, plug in power and close other compute-heavy jobs before timing. Each script replaces its own generated output. The last script also replaces `results.json` and `EmotiSense.html` with local measurements.
 
 ```bash
 uv sync --locked --extra neural
@@ -62,6 +70,10 @@ EMOTISENSE_FULL=1 uv run --no-sync python -m unittest discover -v
 ```
 
 Compare integer confusion matrices before comparing timings. If a digest check fails, confirm the URL, expected length and upstream revision in the manifest. For missing artifacts, rerun the corresponding training stage. On Windows use the same Python commands individually and set `EMOTISENSE_FULL` in your shell.
+
+## Explore the development split
+
+After fetching the dataset, run `uv run --locked python multiscale.py` to compare one, two and three feature channels on the 3,000 held-out training examples. The older ablations require the development cache. Generate it with `uv run --locked python mirror2.py` before running `uv run --locked python -m experiments.ablate`. These experiments are optional and require memory comparable to training.
 
 ## Attribution and contributions
 

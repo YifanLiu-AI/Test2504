@@ -15,12 +15,15 @@ def verify(name):
     _url, size, digest = assets[name]
     if not path.exists() or path.stat().st_size != size:
         return False
-    data = path.read_bytes()
+    # The data shards publish SHA-256, the ONNX files use Git blob IDs.
     h = (
-        hashlib.sha256(data)
+        hashlib.sha256()
         if len(digest) == 64
-        else hashlib.sha1(f"blob {size}\0".encode() + data)
+        else hashlib.sha1(f"blob {size}\0".encode())
     )
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
     return h.hexdigest() == digest
 
 

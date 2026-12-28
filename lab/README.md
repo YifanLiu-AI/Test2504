@@ -33,6 +33,14 @@ From `lab/` with [uv](https://docs.astral.sh/uv/) and Node.js 22 or later, run o
 uv run --locked --extra neural python head_to_head.py --fetch --check
 ```
 
+To find the individual crops where the classifiers disagree, save the predictions to a new file. After the first run the four test shards and B0 checkpoint are already in the local cache.
+
+```bash
+uv run --locked --extra neural python head_to_head.py --check --predictions .tmp/paired.csv
+```
+
+Each of the 7,178 rows contains a zero-based sample index, the test label, the B0 prediction and the journal prediction. Label IDs 0–6 mean angry, disgusted, fearful, happy, neutral, sad and surprised, in that order. Run with `--v2` after [training the research model](#reproduce-the-main-result) to append a `v2` column. Use a different filename for every run. The CSV contains only numbers, in test-shard order, including repeated crops. `--check` still compares the aggregate results and paired counts against the published reports.
+
 The journal matched 4,329 labels and B0 matched 4,131 on the same 7,178 crops. The journal alone was right on 1,294, B0 alone on 1,096. Both were right on 3,035 and both missed 1,753. The paired difference was **+2.76 percentage points** (95% image bootstrap interval +1.42 to +4.08). On the first occurrence of each unique grayscale crop the difference was +2.78 points. See the [paired counts](journal-vs-b0.json) and [implementation](head_to_head.py).
 
 Omit `--fetch` to work from cached files. Add `--json` to send aggregates to stdout or `--v2` to include your locally trained v2 weights. With `--check`, status 0 indicates a match, 1 reports a difference, and 2 indicates missing inputs or an execution error. No camera is involved. These are labels on aligned crops. In particular, the journal missed more anger and disgust examples than B0 did.

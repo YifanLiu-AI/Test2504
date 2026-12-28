@@ -69,7 +69,7 @@ uv run --locked python -m journal.convert data/emotions.db backup.json
 
 [人脸检测](scripts/train_yolo_face.py)使用带人脸框的图片和 Ultralytics YOLO，[表情分类](scripts/finetune_emotion.py)使用按类别分目录的图片和 timm / PyTorch。两项训练各有独立的输入与检查点。先查看[准备数据](docs/datasets.md)、[训练参数](docs/training.md)和 [GPU 建议](docs/gpu_requirements.md)。
 
-网页端另有一套无需神经网络的镜像核。下表来自仓库已有的 **FER2013 测试记录**，输入是同一批 7,178 张裁好的人脸图。
+网页端另有一套无需神经网络的镜像核。在 **FER2013** 的同一批 7,178 张裁剪人脸上，实验版比对照模型多判对 374 张，网页轻量版多判对 198 张。
 
 | 方法 | 判对张数 | 准确率 |
 | --- | ---: | ---: |
@@ -77,7 +77,7 @@ uv run --locked python -m journal.convert data/emotions.db backup.json
 | [完整实验版镜像核](lab/results.json) | 4,505 | 62.76% |
 | [EfficientNet-B0 对照](lab/journal-vs-b0.json) | 4,131 | 57.55% |
 
-对照使用 `enet_b0_8_va_mtl`，桌面默认模型为 `enet_b0_8_best_afew`。加入模拟取景和找脸后，网页在 7,178 张里找到 5,609 张单人脸，3,351 张标签吻合。真实光线、角度和连续记录效果需另测。[查看逐类误差与实验条件](docs/recognition.md) · [复现实验](lab/README.md)
+对照使用 `enet_b0_8_va_mtl`，桌面默认模型为 `enet_b0_8_best_afew`。加入模拟取景和找脸后，网页在 7,178 张里找到 5,609 张单人脸，3,351 张标签吻合。真实光线、角度和连续记录效果需另测。[查看逐类误差与实验条件](docs/recognition.md) · [导出逐图判断](docs/recognition.md#找出两种方法判断不同的图片) · [复现实验](lab/README.md)
 
 ## 项目目录与测试
 

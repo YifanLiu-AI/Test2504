@@ -45,6 +45,18 @@ uv run --locked --extra neural python head_to_head.py --fetch --check
 
 分表情看，网页在惊讶、害怕、平静和悲伤上分别多判对 151、66、56 和 29 张。在生气、厌恶和开心上分别少判对 65、26 和 13 张。[逐格计数](../lab/journal-vs-b0.json)保留了两边的原始结果。模型开发时看过早期实验的测试成绩，数据也没有按人物划分。换成新的人和环境时，仍要单独验证。
 
+## 找出两种方法判断不同的图片
+
+在上面的对照命令末尾加 `--predictions` 并给出文件名，就能把每张图的结果保存下来。
+
+```bash
+uv run --locked --extra neural python head_to_head.py --fetch --check --predictions .tmp/paired.csv
+```
+
+打开生成的 CSV，把 `b0` 和 `journal` 不同的行筛出来。`index0` 是测试图片的顺序号，从 0 开始。`truth` 是原始标签，`b0` 和 `journal` 是两种方法的判断。数字 0 到 6 依次代表生气、厌恶、害怕、开心、平静、悲伤和惊讶。
+
+同一张图，两种方法也可能都错。统计多判对多少张时，用「只有网页判对」的张数减去「只有 B0 判对」的张数。要一起对比实验版镜像核，请先[训练 v2](../lab/README.md#reproduce-the-main-result)，然后加 `--v2` 并指定新文件名。文件已存在时程序会提示更换路径。
+
 ## 复现取景测试
 
 先按[实验说明](../lab/README.md)安装锁定环境并准备校验过的数据。还需要 Node.js 22 或更新版本。在 `lab/` 下运行。

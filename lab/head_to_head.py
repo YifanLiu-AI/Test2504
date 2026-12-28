@@ -2,9 +2,11 @@
 
 import argparse
 import contextlib
+import csv
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -58,7 +60,21 @@ def scores(truth, predictions, baseline, unique):
     return {"all": paired(y, ours, b0), "unique": paired(y[idx], ours[idx], b0[idx])}
 
 
-def evaluate_pair(include_v2):
+def save_predictions(path, truth, base, journal, v2=None):
+    """Write paired integer labels in source order, without any images or paths."""
+    columns = {"truth": truth, "b0": base, "journal": journal}
+    if v2 is not None:
+        columns["v2"] = v2
+    for values in columns.values():
+        metrics(truth, values)
+    # A second run should never replace the file we want to compare against.
+    with path.open("x", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["index0", *columns])
+        writer.writerows(zip(range(len(truth)), *columns.values(), strict=True))
+
+
+def evaluate_pair(include_v2, *, predictions=None):
     items = list(samples())
     truth = np.array([label for _, label in items])
     seen = set()
@@ -84,6 +100,7 @@ def evaluate_pair(include_v2):
         "journal_matrix": js["matrix"],
         "journal_vs_b0": scores(truth, compact, base, unique),
     }
+    predicted = None
     if include_v2:
         model = load_model("v2")
         images = np.stack([np.asarray(im.convert("L")) for im, _ in items])
@@ -93,6 +110,8 @@ def evaluate_pair(include_v2):
         predicted = raw.argmax(1)
         result["v2_matrix"] = metrics(truth, predicted)["matrix"]
         result["v2_vs_b0"] = scores(truth, predicted, base, unique)
+    if predictions is not None:
+        save_predictions(predictions, truth, base, compact, predicted)
     return result
 
 
@@ -134,16 +153,25 @@ def main(argv=None):
     parser.add_argument(
         "--json", action="store_true", help="print only aggregate results to stdout"
     )
+    parser.add_argument(
+        "--predictions",
+        type=Path,
+        help="save one line per test crop to a new CSV, without images or filenames",
+    )
     args = parser.parse_args(argv)
     try:
         with contextlib.redirect_stdout(sys.stderr):
+            if args.predictions is not None and args.predictions.exists():
+                raise ValueError(
+                    f"Choose a new file: {args.predictions} already exists."
+                )
             if args.v2:
                 from fetch import weights
 
                 if not (weights / "v2.npz").is_file():
                     raise ValueError("Run train_v2.py first or omit --v2.")
             check_assets(args.fetch)
-            result = evaluate_pair(args.v2)
+            result = evaluate_pair(args.v2, predictions=args.predictions)
         changed = []
         if args.check:
             expected = reference(args.v2)

@@ -1,13 +1,18 @@
 """Small, offline contract tests. Live models are exercised by --check."""
 
 import contextlib
+import csv
 import io
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 from xml.etree import ElementTree
 
 import numpy as np
+from PIL import Image
 
 import head_to_head as h
 from check_frames import browser_run
@@ -113,3 +118,65 @@ class PairTests(unittest.TestCase):
             self.assertIn("DIFF: labels", errors.getvalue())
             predict.side_effect = ValueError("dataset missing")
             self.assertEqual(h.main([]), 2)
+
+    def test_export_aligns_all_models_and_preserves_duplicate_rows(self):
+        truth = [0, 1, 0]
+        baseline, compact, large = [1, 1, 1], [0, 0, 0], [0, 1, 0]
+        items = [(Image.new("L", (48, 48), label), label) for label in truth]
+
+        def evaluate(name, provider, samples, *, predictions):
+            self.assertEqual((name, provider), (h.BASELINE, "cpu"))
+            predictions.extend(baseline)
+            return h.metrics(truth, baseline)
+
+        model = SimpleNamespace(
+            prior=np.ones(7), power=1, batch=lambda images: np.eye(7)[large]
+        )
+        js = {**h.metrics(truth, compact), "predictions": compact, "labels": h.labels}
+        with (
+            TemporaryDirectory() as directory,
+            patch.object(h, "samples", return_value=items),
+            patch.object(h, "browser_run", return_value=js),
+            patch.object(h, "evaluate", side_effect=evaluate),
+            patch.object(h, "load_model", return_value=model),
+        ):
+            path = Path(directory) / "paired.csv"
+            result = h.evaluate_pair(True, predictions=path)
+            with path.open(newline="", encoding="utf-8") as stream:
+                rows = list(csv.reader(stream))
+            self.assertEqual(rows[0], ["index0", "truth", "b0", "journal", "v2"])
+            self.assertEqual(
+                rows[1:],
+                [
+                    ["0", "0", "1", "0", "0"],
+                    ["1", "1", "1", "0", "1"],
+                    ["2", "0", "1", "0", "0"],
+                ],
+            )
+            self.assertEqual(result["v2_vs_b0"]["all"]["n"], 3)
+            self.assertEqual(result["v2_vs_b0"]["unique"]["n"], 2)
+
+    def test_cli_keeps_existing_predictions_and_does_not_download(self):
+        with (
+            TemporaryDirectory() as directory,
+            patch.object(h, "check_assets") as assets,
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+        ):
+            path = Path(directory) / "paired.csv"
+            h.save_predictions(path, [0], [1], [2])
+            before = path.read_bytes()
+            self.assertEqual(before, b"index0,truth,b0,journal\n0,0,1,2\n")
+            self.assertEqual(h.main(["--predictions", str(path), "--fetch"]), 2)
+            self.assertIn("already exists", errors.getvalue())
+            assets.assert_not_called()
+            with self.assertRaises(FileExistsError):
+                h.save_predictions(path, [1], [2], [3])
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_export_validates_columns_before_creating_a_file(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "paired.csv"
+            for bad in ([1, 2], [7], [-1], [0.5]):
+                with self.assertRaises(ValueError):
+                    h.save_predictions(path, [0], [1], [2], bad)
+                self.assertFalse(path.exists())

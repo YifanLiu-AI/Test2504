@@ -13,7 +13,7 @@ dependencies = [
 [project.optional-dependencies]
 # Keep the desktop and training dependencies on the original Python versions.
 camera = [
-  "opencv-python>=4.8.1.78; python_version < '3.12'",
+  "opencv-python>=4.8.1.78,<5; python_version < '3.12'",
   "numpy>=1.23.5; python_version < '3.12'",
   "hsemotion-onnx==0.3.1; python_version < '3.12'",
 ]
@@ -42,7 +42,10 @@ dev = [
 
 [dependency-groups]
 # The original `uv run python main.py` can start the default detector on 3.10/3.11.
-desktop = ["hsemotion-onnx==0.3.1; python_version < '3.12'"]
+desktop = [
+  "hsemotion-onnx==0.3.1; python_version < '3.12'",
+  "opencv-python>=4.8.1.78,<5; python_version < '3.12'",
+]
 
 [tool.uv]
 package = false

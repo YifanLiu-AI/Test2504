@@ -1,24 +1,110 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>EmotiSense · 离线表情分类实验</title>
 <style>
-*{box-sizing:border-box}body{background:#f5f5ee;color:#192f31;font:15px/1.7 -apple-system,BlinkMacSystemFont,sans-serif;margin:0}main{max-width:1080px;margin:auto;padding:44px 5% 80px}header,section{border-top:1px solid #99aaa7;padding:20px 0}h1,h2,p{margin:0 0 13px}h1{font-size:clamp(29px,4.7vw,55px);letter-spacing:-.045em;line-height:1.18}h2{font-size:21px}header b,small{color:#366c68}header b{letter-spacing:2px;font:600 12px monospace;display:block;margin-bottom:22px}a{color:#11675e}strong{color:#006657}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{text-align:right;padding:10px 7px;border-bottom:1px solid #d6ddd9}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:#48615d}button,select{font:inherit;color:inherit;cursor:pointer}button{border:0;padding:0;background:none;text-align:left}button:hover{text-decoration:underline}select{background:white;border:1px solid #93a6a1;border-radius:7px;padding:5px 10px}tr.active{background:#dcebe3}td i{display:inline-block;width:65px;height:8px;background:#d6dedb;margin-right:9px}td em{height:100%;display:block;background:#007866}td em.neural{background:#926043}#matrix td,#matrix th{text-align:center;padding:8px 10px}#matrix td{border:2px solid #f5f5ee}#matrix{min-width:580px}.controls{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}small{display:block;margin-top:10px;line-height:1.65}.intro{max-width:800px;color:#405753}.tag{color:#567974;font-size:11px;margin-right:8px}footer{font-size:13px;color:#48615d} @media(max-width:600px){main{padding:22px 4%}td i{display:none}}
+:root {
+  color-scheme: light dark;
+  --serif: "Anthropic Serif Web Text Light", Georgia, "Source Han Serif CN", "Songti SC", STSong, "华文宋体", serif;
+  --bg: #f4f6f5;
+  --paper: #fff;
+  --line: #d3ded9;
+  --ink: #162e2e;
+  --soft: #4c635e;
+  --accent: #006957;
+  --fill: #e2f1eb;
+  --danger: #a1313d;
+  --focus: #135fb3;
+  --on-action: #fff;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--serif);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111b1e;
+    --paper: #19282b;
+    --line: #405255;
+    --ink: #f2f7f5;
+    --soft: #b9ccc6;
+    --accent: #84e4ca;
+    --fill: #253e3c;
+    --danger: #ffafb7;
+    --focus: #93cdff;
+    --on-action: #0f1f21;
+  }
+}
+* { box-sizing: border-box }
+body { margin: 0; line-height: 1.75 }
+main { max-width: 1100px; margin: auto; padding: 32px clamp(14px,4vw,42px) 60px }
+header, section { border-bottom: 1px solid var(--line); padding: 22px 0 }
+h1, h2, p { margin: 0 0 13px }
+h1 { font-size: clamp(1.65rem,4vw,2.45rem); line-height: 1.35 }
+h2 { font-size: 1.32rem; line-height: 1.45 }
+header b, small, footer { color: var(--soft); font-size: .89rem; display: block }
+header b { margin-bottom: 8px }
+small, footer { margin-top: 15px }
+a, strong, .gain { color: var(--accent) }
+.loss { color: var(--danger) }
+.scroll { max-width: 100%; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--paper) }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap }
+td, th { text-align: right; padding: 10px; border-bottom: 1px solid var(--line) }
+tbody tr:last-child :is(th,td) { border-bottom: 0 }
+th:first-child, td:first-child { text-align: left }
+th { font-size: .85rem; color: var(--soft) }
+button, select { font: inherit; color: inherit; cursor: pointer; max-width: 100%; min-width: 0 }
+button { border: 0; padding: 6px; background: none; text-align: left; text-decoration: underline; text-underline-offset: 4px }
+button:hover { color: var(--accent) }
+select { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px }
+tr.active { background: var(--fill) }
+button[aria-pressed=true] { color: var(--accent); font-weight: 700 }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+button:focus-visible { outline-offset: -1px }
+#matrix { min-width: 620px }
+#matrix td, #matrix th { text-align: center; padding: 10px 8px }
+#matrix td { background: color-mix(in srgb, var(--tone) var(--share), var(--paper)) }
+#matrix td.hit { --tone: var(--accent); font-weight: 700 }
+#matrix td.miss { --tone: var(--danger) }
+.controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px }
+.controls h2 { margin: 0 }
+.tag { color: var(--soft); font-size: .8rem; margin-right: 4px }
+#summary { overflow-wrap: anywhere }
+#differences { min-width: 610px }
+@media (max-width: 680px) {
+  main { padding-top: 0 }
+  .controls select { width: 100% }
+  .tag { display: block }
+  td, th { padding: 8px }
+  #ranking td:first-child { white-space: normal; min-width: 144px; max-width: 156px }
+  #ranking button { overflow-wrap: anywhere; padding-inline: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --line: currentColor; --soft: var(--ink) }
+}
+@media (forced-colors: active) {
+  button, input, select, textarea { border: 1px solid ButtonText }
+  :focus-visible { outline-color: Highlight }
+  [aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -4px }
+}
 </style>
-<main><header><b>EMOTISENSE　/　FER2013　　7 类 · 8 种方法</b>
-<h1>不用神经网络，能认对多少表情？</h1>
-<p class="intro">同一组 7,178 张人脸裁剪图，八种方法，七类表情。新版镜像核命中 <strong>__V2__</strong>，相对 EfficientNet-B0（__B0__）的差值为 <strong>__GAP__ 个百分点</strong>。如果更在意体积，Fisher 方案用约 __FISHERSIZE__ KiB 参数达到 <strong>__FISHER__</strong>。这些分数衡量与数据集标签的一致性，不能用于判断一个人的真实感受。</p></header>
-<section><div class="controls"><h2>01　准确率与计算成本</h2><select id="sort" aria-label="排序依据"><option value="macro_f1">宏平均 F1 从高到低</option><option value="accuracy" selected>准确率从高到低</option><option value="p50">延迟从低到高</option><option value="bytes">参数从小到大</option></select></div>
-<div class="scroll"><table><thead><tr><th>方法 · 点名称查看错例分布</th><th>准确率</th><th>宏平均 F1</th><th>P50 / ms</th><th>P95 / ms</th><th>参数文件</th></tr></thead><tbody id="ranking"></tbody></table></div>
-<small>绿色为经典算法，棕色为神经网络。宏平均 F1 对每类等权。__CPU__，单张推理含预处理，排除图片解码、模型加载和人脸检测。每种方法预热 8 次，再对同一批随机抽取的 256 张图依次计时。系统负载会影响结果。</small></section>
-<section><div class="controls"><h2>02　哪些类别最容易混淆？</h2><select id="model" aria-label="查看方法"></select></div>
-<p id="summary"></p><div class="scroll"><table id="matrix"></table></div>
-<small>行是真实标签，列是预测标签，数字为张数。颜色深浅表示该格占本行比例。绿色对角线表示预测正确，棕色表示误判。F1 综合了每类的精确率与召回率。</small></section>
-<section><h2>03　逐图对比 EfficientNet-B0</h2>
+<main><header><b>EmotiSense · FER2013</b>
+<h1>七类表情识别对比</h1>
+<p class="intro">八种方法使用同一组 7,178 张人脸裁剪图。镜像核 v2 的准确率为 <strong>__V2__</strong>，相对 EfficientNet-B0（__B0__）的差值为 <strong>__GAP__ 个百分点</strong>。Fisher 方案用约 __FISHERSIZE__ KiB 参数达到 <strong>__FISHER__</strong>。这些分数衡量与数据集标签的一致性，不能用于判断一个人的真实感受。</p></header>
+<section><div class="controls"><h2>准确率与计算成本</h2><select id="sort" aria-label="排序依据"><option value="macro_f1">宏平均 F1 从高到低</option><option value="accuracy" selected>准确率从高到低</option><option value="p50">延迟从低到高</option><option value="bytes">参数从小到大</option></select></div>
+<div class="scroll" role="region" aria-label="按模型比较准确率和推理成本" tabindex="0"><table><thead><tr><th scope="col">方法</th><th>准确率</th><th>宏平均 F1</th><th>P50 / ms</th><th>P95 / ms</th><th>参数文件</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<small>宏平均 F1 对每类等权。__CPU__，单张推理含预处理，排除图片解码、模型加载和人脸检测。每种方法预热 8 次，再对同一批随机抽取的 256 张图依次计时。系统负载会影响结果。</small></section>
+<section><div class="controls"><h2>混淆矩阵</h2><select id="model" aria-label="查看方法"></select></div>
+<p id="summary" role="status"></p><div class="scroll" role="region" aria-label="真实标签与预测结果" tabindex="0"><table id="matrix"></table></div>
+<small>行是真实标签，列是预测标签，数字为张数。颜色深浅表示该格占本行比例。对角线为预测正确的样本。F1 综合了每类的精确率与召回率。</small></section>
+<section><h2>逐图对比 EfficientNet-B0</h2>
 <p><strong>新版镜像核</strong>　先用重叠窗口统计边缘方向，再以 1 像素和 2 像素两个半径描述纹理。对原图和镜像图的四次多项式核取平均，用全部 26,942 个训练样本一次求解核岭回归。推理不调用神经网络。为降低文件大小，参照特征按样本量化到 8 位。</p>
 <p>新版共判对 <strong>__V2HITS__</strong> 张，B0 判对 <strong>__B0HITS__</strong> 张。以新版命中数减去 B0 命中数，惊讶和恐惧两类合计相差 __FEARSURPRISE__ 张，愤怒和厌恶两类合计相差 __ANGERDISGUST__ 张。</p>
-<div class="scroll"><table id="differences"><thead><tr><th>标注类别</th><th>样本数</th><th>镜像核 v1 命中</th><th>B0 命中</th><th>镜像核 v2 命中</th><th>v2 相对 B0</th></tr></thead><tbody id="classes"></tbody></table></div><br>
+<div class="scroll" role="region" aria-label="按表情类别比较命中数" tabindex="0"><table id="differences"><thead><tr><th>标注类别</th><th>样本数</th><th>镜像核 v1 命中</th><th>B0 命中</th><th>镜像核 v2 命中</th><th>v2 相对 B0</th></tr></thead><tbody id="classes"></tbody></table></div><br>
 <p>只有新版镜像核判对的有 __ONLY__ 张，只有 B0 判对的有 __BONLY__ 张，净差 __NET__ 张。按图片配对重采样 50,000 次，准确率差值的 95% 区间为 __LO__ 至 __HI__ 个百分点。对相同像素只保留首次出现的样本，__UNIQUE__ 张上的差值为 __UNIQ__ 个百分点。未按人物身份分组，区间不涵盖训练和选参的不确定性。</p></section>
-<section><h2>04　早期实验</h2>
+<section><h2>早期实验</h2>
 <p>基础版用方向梯度直方图（HOG）和局部二值模式（LBP）描述边缘与纹理，再用岭回归分类。在 111 张标注为厌恶的图片中，它判对 __LDISGUST__ 张。各条改进路线都用训练集内的开发集来选择类别校正强度。</p>
 <p><strong>第一版镜像核</strong>　把原图和水平翻转图与 4,096 个训练样本的特征比较，结合一次和二次相似度。相对基础版改对 __KFIX__ 张，改错 __KLOST__ 张，净差 __KDIFF__ 张。厌恶类命中 __KDISGUST__ 张。代价是保留约 __KSIZE__ MiB 的训练特征，默认不分发。</p>
 <p>与 MobileFaceNet 逐图对照，第一版镜像核单独判对 __K__ 张，MobileFaceNet 单独判对 __M__ 张，净差 __MDIFF__ 张。这不足以说明某种方法普遍更优。</p>
@@ -28,17 +114,17 @@
 <script>
 const data=__RESULTS__,labels=['愤怒','厌恶','恐惧','高兴','中性','悲伤','惊讶'],el=id=>document.getElementById(id),pct=x=>(100*x).toFixed(2)+'%';
 const old=data[2],b0=data.find(r=>r.model==='enet_b0_8_va_mtl'),v2=data[7];
-el('classes').innerHTML=labels.map((l,i)=>{const d=v2.matrix[i][i]-b0.matrix[i][i];return '<tr><td>'+l+'</td><td>'+v2.matrix[i].reduce((a,b)=>a+b,0)+'</td><td>'+old.matrix[i][i]+'</td><td>'+b0.matrix[i][i]+'</td><td>'+v2.matrix[i][i]+'</td><td style="color:'+(d<0?'#993b17':'#006657')+'">'+(d>0?'+':'')+d+'</td></tr>'}).join('');
+el('classes').innerHTML=labels.map((l,i)=>{const d=v2.matrix[i][i]-b0.matrix[i][i];return '<tr><th scope="row">'+l+'</th><td>'+v2.matrix[i].reduce((a,b)=>a+b,0)+'</td><td>'+old.matrix[i][i]+'</td><td>'+b0.matrix[i][i]+'</td><td>'+v2.matrix[i][i]+'</td><td class="'+(d<0?'loss':'gain')+'">'+(d>0?'+':'')+d+'</td></tr>'}).join('');
 const method=el('model'),sort=el('sort');
 data.forEach((x,i)=>method.add(new Option(x.model,i)));method.value='7';
 function safeLabel(value){const node=document.createElement('span');node.textContent=value;return node.innerHTML}
 function draw(){
 const key=sort.value,chosen=data[+method.value],rows=[...data].sort((a,b)=>(a[key]-b[key])*(['p50','bytes'].includes(key)?1:-1));
-el('ranking').innerHTML=rows.map(x=>'<tr class="'+(x===chosen?'active':'')+'"><td><span class="tag">'+safeLabel(x.type)+'</span><button data-i="'+data.indexOf(x)+'">'+safeLabel(x.model)+'</button></td><td><i><em class="'+(x.type==='神经'?'neural':'')+'" style="width:'+pct(x.accuracy)+'"></em></i>'+pct(x.accuracy)+'</td><td>'+pct(x.macro_f1)+'</td><td>'+x.p50.toFixed(2)+'</td><td>'+x.p95.toFixed(2)+'</td><td>'+(x.bytes<1048576?(x.bytes/1024).toFixed(0)+' KiB':(x.bytes/1048576).toFixed(1)+' MiB')+'</td></tr>').join('');
+el('ranking').innerHTML=rows.map(x=>'<tr class="'+(x===chosen?'active':'')+'"><td><span class="tag">'+safeLabel(x.type)+'</span><button aria-pressed="'+(x===chosen)+'" data-i="'+data.indexOf(x)+'">'+safeLabel(x.model)+'</button></td><td>'+pct(x.accuracy)+'</td><td>'+pct(x.macro_f1)+'</td><td>'+x.p50.toFixed(2)+'</td><td>'+x.p95.toFixed(2)+'</td><td>'+(x.bytes<1048576?(x.bytes/1024).toFixed(0)+' KiB':(x.bytes/1048576).toFixed(1)+' MiB')+'</td></tr>').join('');
 let top=[0,0,0];
-el('matrix').innerHTML='<thead><tr><th>标注 ↓　预测 →</th>'+labels.map(l=>'<th>'+l+'</th>').join('')+'<th>F1</th></tr></thead><tbody>'+chosen.matrix.map((row,i)=>{const total=row.reduce((a,b)=>a+b,0);return '<tr><th>'+labels[i]+' · '+total+'</th>'+row.map((n,j)=>{if(i!==j&&n>top[0])top=[n,i,j];return '<td title="'+pct(n/total)+'" style="background:rgba('+(i===j?'14,130,104':'203,105,42')+','+(.03+.68*n/total)+')">'+n+'</td>'}).join('')+'<td>'+pct(chosen.f1[i])+'</td></tr>'}).join('')+'</tbody>';
+el('matrix').innerHTML='<thead><tr><th>标注 / 预测</th>'+labels.map(l=>'<th>'+l+'</th>').join('')+'<th>F1</th></tr></thead><tbody>'+chosen.matrix.map((row,i)=>{const total=row.reduce((a,b)=>a+b,0);return '<tr><th scope="row">'+labels[i]+' · '+total+'</th>'+row.map((n,j)=>{if(i!==j&&n>top[0])top=[n,i,j];return '<td title="'+pct(n/total)+'" class="'+(i===j?'hit':'miss')+'" style="--share:'+(26*n/total).toFixed(2)+'%">'+n+'</td>'}).join('')+'<td>'+pct(chosen.f1[i])+'</td></tr>'}).join('')+'</tbody>';
 el('summary').textContent=chosen.model+' 的最大一组误判是把 '+top[0]+' 张“'+labels[top[1]]+'”判为“'+labels[top[2]]+'”。';
 }
-el('ranking').onclick=e=>{if(e.target.dataset.i!==undefined){method.value=e.target.dataset.i;draw()}};
+el('ranking').onclick=e=>{if(e.target.dataset.i!==undefined){method.value=e.target.dataset.i;draw();el('ranking').querySelector('[aria-pressed="true"]').focus({preventScroll:true})}};
 method.onchange=sort.onchange=draw;draw();
 </script></html>

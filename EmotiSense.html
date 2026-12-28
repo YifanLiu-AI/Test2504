@@ -3,15 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>EmotiSense · 情绪日志</title>
   <style>:root {
-  --ink:#253b34;--muted:#606f69;--dim:#54665e;--page:#faf9f5;--paper:#fffefa;
-  --green:#214d40;--leaf:#386551;--line:#dedfd6;--gold:#ffce5c;
-  color:var(--ink);background:var(--page);
-  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;
+  color-scheme: light dark;
+  --serif: "Anthropic Serif Web Text Light", Georgia, "Source Han Serif CN", "Songti SC", STSong, "华文宋体", serif;
+  --bg: #faf9f5;
+  --paper: #fffefa;
+  --line: #d3ded9;
+  --ink: #162e2e;
+  --soft: #4c635e;
+  --accent: #214d40;
+  --fill: #e2f1eb;
+  --danger: #a1313d;
+  --focus: #135fb3;
+  --on-action: #fffefa;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--serif);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111b1e;
+    --paper: #19282b;
+    --line: #405255;
+    --ink: #f2f7f5;
+    --soft: #b9ccc6;
+    --accent: #84e4ca;
+    --fill: #253e3c;
+    --danger: #ffafb7;
+    --focus: #93cdff;
+    --on-action: #0f1f21;
+  }
+}
+:root {
+  --muted:var(--soft);--dim:var(--soft);--page:var(--bg);
+  --green:var(--accent);--leaf:var(--accent);--warning:#fff1c9;
   -webkit-text-size-adjust:100%;
+}
+@media(prefers-color-scheme:dark) {
+  :root { --warning:#483c27 }
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -22,22 +54,17 @@ button,select{cursor:pointer}
 button{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
   border:1px solid transparent;border-radius:11px;padding:10px 17px;background:none;
-  font-size:14px;line-height:1.5;font-weight:560;transition:background .16s,transform .16s;
+  font-size:14px;line-height:1.5;font-weight:560;
 }
-button:hover{background:#eeefe8}
-button:active{transform:translateY(1px)}
+button:hover{background:var(--fill)}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #b16922;outline-offset:3px}
-button svg,.search svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.icons{position:absolute;height:0;width:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .plain{padding:8px 10px;font-weight:500}
-.secondary{border-color:#ced4ca;background:var(--paper)}
-.secondary:hover{background:#f2f5ed}
-.primary{color:white;background:var(--green);padding:12px 21px;font-size:15px}
-.primary:hover{background:#326550}
-.icon{padding:5px;border-radius:50%}
-.icon svg{height:17px;width:17px}
-.next svg{transform:rotate(180deg)}
+.secondary{border-color:var(--line);background:var(--paper)}
+.secondary:hover{background:var(--fill)}
+.primary{color:var(--on-action);background:var(--green);padding:12px 21px;font-size:15px}
+.primary:hover{background:var(--fill);color:var(--ink)}
+.icon{padding:6px 7px;border-radius:8px;font-size:.86rem;min-height:38px;color:var(--green)}
 .wide{width:100%}
 .push{margin-left:auto}
 h2{font-size:18px;line-height:1.4;font-weight:640}
@@ -46,10 +73,10 @@ header,nav,.brand,.calHead,.calFoot,.cameraTitle,.dayHead,.line,.search,.searchR
 header{justify-content:space-between;min-height:92px;border-bottom:1px solid var(--line);gap:8px}
 .brand{font-size:23px;font-weight:730;letter-spacing:-.85px;gap:10px}
 nav{gap:11px}
-.strip{margin:15px auto 0;padding:10px 18px;background:#fdedc7;border-radius:12px;font-size:14px;text-align:center}
+.strip{margin:15px auto 0;padding:10px 18px;background:var(--warning);border-radius:12px;font-size:14px;text-align:center}
 .strip button{margin-left:8px;text-decoration:underline;padding:4px}
-#warning{background:#fce5d7}
-main{display:grid;grid-template-columns:292px minmax(0,1fr);gap:clamp(36px,6.4vw,96px);margin-top:48px}
+#warning{background:var(--warning)}
+main{display:grid;grid-template-columns:292px minmax(0,1fr);gap:clamp(28px,5vw,64px);margin-top:30px}
 article,aside{min-width:0}
 .calendar,.cameraPanel{padding:20px;border:1px solid var(--line);background:var(--paper);border-radius:19px}
 .calHead{gap:4px}
@@ -58,58 +85,49 @@ article,aside{min-width:0}
 .week{margin:18px 0 5px;color:var(--muted);font-size:12px}
 #calendar{row-gap:3px}
 #calendar button{min-width:0;width:32px;height:32px;padding:0;border-radius:50%;font-size:14px;font-weight:460;position:relative;font-variant-numeric:tabular-nums}
-#calendar button.has:after{content:"";width:4px;height:4px;border-radius:50%;background:#d48c26;position:absolute;bottom:2px}
-#calendar button.today{border-color:var(--leaf)}
-#calendar button[aria-pressed=true]{background:var(--green);color:white}
-#calendar button[aria-pressed=true]:after{background:var(--gold)}
-.calFoot{margin-top:13px;padding-top:10px;justify-content:space-between;border-top:1px solid #e8eae0;color:var(--muted);font-size:13px}
+#calendar button.today{text-decoration:underline;text-underline-offset:4px}
+#calendar button.has{background:var(--fill);color:var(--green);font-weight:700}
+#calendar button[aria-pressed=true]{background:var(--green);color:var(--on-action)}
+.calFoot{margin-top:13px;padding-top:10px;justify-content:space-between;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .calFoot button{font-size:13px;padding:5px 2px;color:var(--green)}
-.cameraPanel{margin-top:20px;background:#ebf0e7;border-color:transparent}
-.cameraPanel.on{background:#e5efe6;border-color:#a5bfad}
+.cameraPanel{margin-top:16px}
+.cameraPanel.on{background:var(--fill);border-color:var(--line)}
 .cameraTitle{gap:9px}
-.dot{width:8px;height:8px;border-radius:50%;background:#87918a}
-.on .dot{background:#2b825e;box-shadow:0 0 0 4px #c9e1d2}
 #power{margin-left:auto;color:var(--dim);font-size:13px}
 .cameraPanel p{font-size:14px;color:var(--dim);margin:9px 0 16px}
 #deviceNote{font-size:12px;margin:9px 0 0}
 .local{font-size:12px;color:var(--muted);margin:15px 6px}
 #preview{position:relative;margin-top:13px;color:white}
 video{transform:scaleX(-1);width:100%;max-height:190px;border-radius:10px;display:block;object-fit:cover;background:#23342d;min-height:100px}
-#live{position:absolute;bottom:6px;left:6px;background:#11231ed4;border-radius:8px;padding:4px 9px;font-size:12px}
+#live{position:absolute;bottom:6px;left:6px;background:#11231e;border-radius:8px;padding:4px 9px;font-size:12px}
 .dayHead,.line{justify-content:space-between;gap:10px}
+.dayHead{flex-wrap:wrap}
+#dayEnd button{text-align:left}
 .eyebrow{font-size:13px;color:var(--leaf);font-weight:570;letter-spacing:1.6px}
 h1{font-size:clamp(30px,4vw,44px);font-weight:680;line-height:1.35;letter-spacing:-1px;margin-top:5px}
 h1 small{font-size:16px;letter-spacing:0;font-weight:480;color:var(--muted);margin-left:14px;white-space:nowrap}
 #facts{flex-wrap:wrap;gap:6px 17px;margin:12px 0 25px;font-size:14px;color:var(--muted)}
 #facts strong{font-weight:600;color:var(--green)}
 .searchRow{justify-content:space-between;gap:10px}
-.search,select,.field input,.field textarea{border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:10px 13px;font-size:14px;height:45px;outline-offset:1px}
+.search,select,.field input,.field textarea{border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:10px 13px;font-size:14px;min-height:45px;outline-offset:1px}
 .search{flex:1;min-width:0;gap:9px;color:var(--muted)}
 .search:focus-within{outline:2px solid var(--leaf)}
 #search{min-width:0;width:100%;color:var(--ink);background:transparent;border:none;padding:0;outline:none}
-#search::placeholder,textarea::placeholder{color:#727c74}
+#search::placeholder,textarea::placeholder{color:var(--muted)}
 select{padding-right:9px}
 #entries{padding-top:16px}
-.event{display:grid;grid-template-columns:62px 40px 1fr 23px;align-items:start;width:100%;padding:23px 9px 24px 1px;border-radius:12px;text-align:left;gap:15px;position:relative}
-.event:hover{background:#f3f3ed}
-.event:before{content:"";position:absolute;top:-4px;bottom:-4px;left:98px;width:1px;background:var(--line)}
-.event:first-child:before,.dateLabel+.event:before{top:40px}
-.event:last-child:before,.event:has(+.dateLabel):before{bottom:calc(100% - 45px)}
+.event{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:start;width:100%;padding:13px 10px;border-radius:9px;text-align:left;gap:13px}
+.event + .event{border-top:1px solid var(--line)}
+.event:hover{background:var(--fill)}
 .event time{font-size:15px;color:var(--muted);font-weight:460;letter-spacing:.4px;padding-top:8px;font-variant-numeric:tabular-nums}
-.face{position:relative;height:40px;width:40px;background:var(--gold);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 5px var(--page);flex:none}
-.face svg{stroke:#35413b;stroke-width:1.95;width:27px;height:27px}
-.face.mint{background:#b7decb}.face.blue{background:#bdcee8}.face.peach{background:#f4b69c}.face.rose{background:#edb9c4}.face.paper{background:#e5e5da}
 .eventText{display:block;min-width:0;overflow-wrap:anywhere}
 .itemName{gap:9px;flex-wrap:wrap;margin:6px 0;font-size:17px;line-height:1.5}
-.tag{font-size:12px;background:#efefe8;color:#53635c;padding:2px 8px;border-radius:7px;font-weight:460}
-.tag.camera{background:#e0eee5;color:#225d48}
-.note{display:block;font-size:15px;line-height:1.75;white-space:pre-wrap;color:#394d45;font-weight:400}
-.missing{font-size:13px;font-weight:440;color:var(--muted)}
-.event .editIcon{width:15px;height:15px;margin-top:11px;color:#74827a}
+.tag{font-size:12px;background:var(--fill);color:var(--muted);padding:2px 8px;border-radius:7px;font-weight:460}
+.tag.camera{background:var(--fill);color:var(--green)}
+.note{display:block;font-size:15px;line-height:1.75;white-space:pre-wrap;color:var(--ink);font-weight:400}
 .dateLabel{margin:14px 0 -5px;font-size:14px;padding-left:0;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
-#blank{text-align:center;padding:45px 0}
-#blank h2{font-size:21px;margin-top:14px}
-#blank p{font-size:14px;color:var(--muted);margin:8px 0 17px}
+#blank{text-align:center;padding:26px 12px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+#blank h2{font-size:17px;margin-bottom:15px;font-weight:520;color:var(--soft)}
 #dayEnd{border-top:1px solid var(--line);padding-top:12px;margin-top:13px;text-align:right}
 #dayEnd button{color:var(--dim);font-size:13px}
 dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:26px 28px;width:min(465px,calc(100vw - 30px));border-radius:20px;box-shadow:0 16px 80px #172f291f}
@@ -120,15 +138,20 @@ dialog .field,fieldset{display:grid;gap:6px;font-size:14px;margin:17px 0}
 .field input,.field textarea{width:100%}
 .field textarea{height:auto;min-height:95px;resize:vertical;font-size:16px}
 fieldset{border:none;padding:0;min-width:0}
+form,label,input,textarea,select,dialog .line > *{min-width:0}
+#entries,.itemName,.tag,dialog,.strip{overflow-wrap:anywhere}
+header,nav,.line,.calHead,.calFoot{flex-wrap:wrap}
+#calendar button:focus-visible{outline-offset:0}
+#search::placeholder,#feeling::placeholder{opacity:1;color:var(--soft)}
 legend{padding:0;margin-bottom:7px}
 #moods{display:flex;flex-wrap:wrap;gap:7px}
-#moods button{padding:6px 12px;border:1px solid var(--line);font-weight:500}
-#moods [aria-pressed=true]{color:white;border-color:var(--green);background:var(--green)}
-.dangerText,.error{color:#9e3e2b}
+#moods button{min-height:38px;padding:6px 12px;border:1px solid var(--line);font-weight:500}
+#moods [aria-pressed=true]{color:var(--on-action);border-color:var(--line);background:var(--green)}
+.dangerText,.error{color:var(--danger)}
 .danger{color:white;background:#a2412d}
 .danger:hover{background:#80311f}
-#examples{background:#f3f3ed;border-radius:8px;padding:2px 14px}
-#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;padding:10px 19px;border-radius:12px;background:var(--ink);color:white;font-size:14px;box-shadow:0 6px 20px #172f2926;z-index:5}
+#examples{background:var(--fill);border-radius:8px;padding:2px 14px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;padding:10px 19px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:14px;box-shadow:0 6px 20px #172f2926;z-index:5}
 @media(max-width:900px){
   body{padding:0 24px 50px}
   main{gap:28px;grid-template-columns:265px minmax(0,1fr)}
@@ -140,16 +163,15 @@ legend{padding:0;margin-bottom:7px}
   nav{gap:3px;margin-left:auto}
   nav button{font-size:13px;padding:8px}
   .brand{font-size:20px;gap:7px}
-  .brand svg{width:32px}
   main{display:flex;flex-direction:column;gap:22px;margin-top:21px}
   aside{display:contents}
   article{order:2}
   .calendar{order:3}
   .cameraPanel{order:1;margin-top:0;display:grid;grid-template-columns:1fr auto;gap:7px;padding:13px}
   .cameraPanel p{grid-column:1/-1;grid-row:2;margin:0;font-size:13px}
-  .cameraPanel button{grid-row:1;grid-column:2;width:auto;font-size:13px;padding:7px 10px}
-  .cameraTitle{font-size:14px;gap:6px}
-  #power{display:none}
+  .cameraPanel button{min-height:40px;grid-row:1;grid-column:2;width:auto;font-size:13px;padding:7px 10px}
+  .cameraTitle{font-size:14px;gap:6px;flex-wrap:wrap}
+  #power{font-size:12px}
   #preview,#deviceNote{grid-column:1/-1}
   #deviceNote{grid-row:4}
   .local{order:4;margin:0}
@@ -157,24 +179,25 @@ legend{padding:0;margin-bottom:7px}
   h1 small{font-size:13px;margin-left:8px}
   .primary{padding:10px 15px}
   #facts{gap:4px 10px;font-size:13px;margin:7px 0 15px}
-  .event{grid-template-columns:46px 34px minmax(0,1fr) 13px;gap:9px;padding:17px 5px 17px 0}
+  .event{grid-template-columns:44px minmax(0,1fr);gap:9px;padding:11px 6px}
   .event time{font-size:13px}
-  .event:before{left:72px}
-  .face{width:34px;height:34px}
   .itemName{font-size:16px;margin:5px 0}
   .note{font-size:14px}
-  #blank{padding:18px 0}
-  #blank>svg{width:180px}
-  dialog{padding:20px}
+  #blank{padding:19px 8px}
+  dialog{padding:16px}
   input,select,#search,.field input{font-size:16px}
 }
 @media(max-width:490px){
   nav{margin:0;width:100%;justify-content:space-between}
-  header .brand{margin:auto}
+  header .brand{margin-inline:auto}
   #write{flex-shrink:0}
-  .cameraPanel button svg{display:none}
+  .calHead h2{font-size:16px}
+  .icon{padding:6px 4px}
+  .calendar{padding:12px}
+  #calendar button{height:34px}
+  .searchRow{gap:7px}
+  .search{padding-inline:8px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .jump{font-size:13px;color:var(--dim);margin-top:6px}
 .jump summary{cursor:pointer}
@@ -185,112 +208,100 @@ legend{padding:0;margin-bottom:7px}
 #weekHeading{font-size:15px}
 #weekInfo{font-size:13px;color:var(--muted)}
 #weekBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
-.barDay{flex-direction:column;justify-content:flex-end;padding:4px 0;gap:4px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--dim);min-width:0}
-.bar{width:55%;max-width:38px;border-radius:4px;background:#b9d2c5}
-[aria-pressed=true] .bar{background:var(--leaf)}
-.amount{font-size:12px}
+.barDay{flex-direction:column;justify-content:flex-end;padding:5px 0;gap:4px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--dim);min-width:0}
+.barDay[aria-pressed=true]{background:var(--fill);color:var(--green)}
+.amount{font-size:15px;font-weight:600}
 #editor{max-height:calc(100dvh - 24px);overflow:auto}
 @media(max-width:480px){#weekView{padding:13px 8px}#weekBars{gap:1px}.barDay{font-size:11px}#feeling{font-size:16px}}
+
+@media (prefers-reduced-transparency: reduce) {
+  dialog::backdrop { background:#1e322c }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --line: currentColor; --soft: var(--ink) }
+}
+@media (forced-colors: active) {
+  button, input, select, textarea { border: 1px solid ButtonText }
+  :focus-visible { outline-color: Highlight }
+  [aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -4px }
+}
 </style>
 </head>
 <body>
-<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="pen" viewBox="0 0 24 24"><path d="m3 21 5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16zM15 5l4 4"/></symbol>
-  <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
-  <symbol id="glass" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
-  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
-  <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
-  <symbol id="cameraIcon" viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></symbol>
-  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
-</svg>
 <header>
-  <div class="brand"><svg aria-hidden="true" width="39" height="39" viewBox="0 0 40 40">
-    <g transform="rotate(-8 20 20)" stroke="#283935" stroke-width="1.8">
-      <rect x="6" y="4" width="28" height="33" rx="7" fill="#fdfcf8"/>
-      <rect x="6" y="2" width="28" height="32" rx="7" fill="#ffce5c"/>
-      <path d="M4 11h5M4 17h5M4 23h5M17 13v3m8-3v3m-11 4q7 10 14 0" fill="none" stroke-linecap="round" stroke-width="2.3"/>
-    </g></svg>EmotiSense</div>
+  <div class="brand">EmotiSense</div>
   <nav aria-label="日志工具">
-    <button id="demo" class="plain">看看示例</button>
-    <button id="importButton" class="plain"><svg><use href="#up"/></svg>导入</button>
-    <button id="backup" class="secondary"><svg><use href="#down"/></svg>备份整本</button>
+    <button id="demo" class="plain">示例日志</button>
+    <button id="importButton" class="plain">导入</button>
+    <button id="backup" class="secondary">备份整本</button>
     <input id="importFile" type="file" accept=".txt,.log,.json" hidden>
   </nav>
 </header>
-<div id="demoStrip" class="strip" hidden>正在翻看虚构的示例。这里的修改只供体验。<button id="exitDemo">回到我的日志</button></div>
+<div id="demoStrip" class="strip" hidden>示例数据 · 更改仅在本次预览中保留<button id="exitDemo">退出示例</button></div>
 <div id="warning" class="strip" role="alert" hidden></div>
 <main id="book" inert>
   <aside>
     <section class="calendar" aria-label="按日期翻阅">
-      <div class="calHead"><h2 id="month"></h2><button class="icon" id="prevMonth" aria-label="上个月"><svg><use href="#left"/></svg></button><button class="icon next" id="nextMonth" aria-label="下个月"><svg><use href="#left"/></svg></button></div>
+      <div class="calHead"><h2 id="month"></h2><button class="icon" id="prevMonth" aria-label="上个月">上月</button><button class="icon next" id="nextMonth" aria-label="下个月">下月</button></div>
       <div class="week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
       <div id="calendar"></div>
       <div class="calFoot"><span id="monthTotal"></span><button id="today" class="plain">回到今天</button></div>
-      <details class="jump"><summary>前往指定日期</summary><label>选择日期<input type="date" id="jump" min="1000-01-01" max="9999-12-31"></label></details>
+      <details class="jump"><summary>日期跳转</summary><label>日期<input type="date" id="jump" min="1000-01-01" max="9999-12-31"></label></details>
     </section>
     <section class="cameraPanel" id="cameraPanel">
-      <div class="cameraTitle"><span class="dot"></span><b>自动记录</b><span id="power">已关闭</span></div>
-      <div id="preview" hidden><video muted playsinline></video><div id="live"></div></div>
-      <p id="explain">开启后，表情有变化时会自动记一笔。画面只在本机处理。</p>
-      <button id="toggleCamera" class="secondary wide"><svg><use href="#cameraIcon"/></svg><span>开始自动记录</span></button>
-      <p id="deviceNote" hidden>切到别的标签页或离开此页会停止。相机不录音，不保存画面。</p>
+      <div class="cameraTitle"><b>自动记录</b><span id="power">已关闭</span></div>
+      <div id="preview" hidden><video muted playsinline></video><div id="live" role="status"></div></div>
+      <p id="explain" role="status">仅本机处理 · 不保存画面</p>
+      <button id="toggleCamera" class="secondary wide"><span>开始自动记录</span></button>
+      <p id="deviceNote" hidden>仅本机处理 · 不录音、不保存画面</p>
     </section>
-    <p class="local" id="local">正在打开本机日志…</p>
+    <p class="local" id="local">正在读取本机日志…</p>
   </aside>
   <article>
     <div class="dayHead">
-      <div><div class="eyebrow" id="overline">我的情绪日志</div><h1 id="date"></h1></div>
-      <button class="primary" id="write"><svg><use href="#pen"/></svg>记一笔</button>
+      <div><div class="eyebrow" id="overline">我的情绪日志</div><h1 id="date" tabindex="-1"></h1></div>
+      <button class="primary" id="write">记一笔</button>
     </div>
-    <div id="facts"></div>
+    <div id="facts" role="status" aria-atomic="true"></div>
     <div class="searchRow">
-      <label class="search"><svg><use href="#glass"/></svg><input type="search" id="search" maxlength="100" aria-label="搜索所有日期" placeholder="搜索整本日志"></label>
+      <label class="search"><input type="search" id="search" maxlength="100" aria-label="搜索所有日期" placeholder="搜索整本日志"></label>
       <select id="source" aria-label="筛选记录来源"><option value="all">全部来源</option><option value="manual">手记</option><option value="camera">自动记录</option><option value="legacy">旧日志</option></select>
     </div>
     <div id="entries"></div>
     <div id="blank" hidden>
-      <svg viewBox="0 0 280 164" width="235" aria-hidden="true">
-        <defs><clipPath id="page"><rect x="18" y="3" width="244" height="158" rx="79"/></clipPath></defs>
-        <g clip-path="url(#page)"><path fill="#e7f0ed" d="M0 0h280v165H0z"/>
-        <g stroke="#ecae38" stroke-width="3" stroke-linecap="round"><path d="M142 17v9m-32-1 4 8m54-1 5-8m-80 21-8-6m107 6 7-5"/></g>
-        <circle cx="141" cy="80" r="43" fill="#ffce5c"/>
-        <path d="M129 70v6m23-6v6m-21 9q11 12 22-1" fill="none" stroke="#283935" stroke-width="4" stroke-linecap="round"/>
-        <path fill="#95bba6" d="M0 100Q34 74 92 99T210 91T281 115V175H0z"/>
-        <path fill="#588673" d="M0 84Q50 74 139 123T280 101V180H0z"/>
-        <path fill="#2f6055" d="M0 138Q77 130 138 110T280 112V180H0z"/>
-        <path fill="none" stroke="#f7edc6" stroke-width="2" stroke-linecap="round" d="M70 133l-3-5m10 5v-4m139-10 2-4m-8 8-2-5M90 109l2-4"/></g>
-      </svg>
-      <h2 id="blankTitle">今天，想记下点什么？</h2>
-      <p id="blankNote"></p><button id="emptyAction" class="secondary"></button>
+      <h2 id="blankTitle">暂无记录</h2>
+      <button id="emptyAction" class="secondary"></button>
     </div>
     <button id="more" class="secondary wide" hidden>再看 40 条</button>
     <section id="weekView" hidden aria-labelledby="weekHeading"><div class="line"><h2 id="weekHeading">这七天</h2><small id="weekInfo"></small></div><div id="weekBars"></div></section>
-    <div id="dayEnd"><button id="exportDay" class="plain"><svg><use href="#down"/></svg>导出当天的文字日志</button></div>
+    <div id="dayEnd"><button id="exportDay" class="plain">导出当天的文字日志</button></div>
   </article>
 </main>
 <dialog id="editor" aria-labelledby="editorTitle">
   <form id="compose">
-    <div class="line"><h2 id="editorTitle">记一笔</h2><button type="button" class="icon" data-close aria-label="取消编辑"><svg><use href="#close"/></svg></button></div>
+    <div class="line"><h2 id="editorTitle">记一笔</h2><button type="button" class="icon" data-close aria-label="取消编辑">关闭</button></div>
     <label class="field">时间<input type="datetime-local" required id="when" step="1" min="1000-01-01T00:00:00" max="9999-12-31T23:59:59"></label>
     <p id="original" hidden></p>
     <fieldset id="picker"><legend>此刻的心情</legend><div id="moods"></div>
-      <input id="feeling" autocomplete="off" maxlength="40" aria-label="自定义心情" placeholder="或者写自己的感受，比如「如释重负」">
+      <input id="feeling" autocomplete="off" maxlength="40" aria-label="自定义心情" placeholder="自定义心情">
     </fieldset>
-    <label class="field"><span>发生了什么？</span><textarea id="note" name="note" rows="4" maxlength="1000" placeholder="可以只写一句话，也可以只选心情。"></textarea></label>
+    <label class="field"><span>备注</span><textarea id="note" name="note" rows="4" maxlength="1000"></textarea></label>
     <p class="error" id="editorError" role="alert"></p>
-    <div id="confirmDelete" hidden><p>要从这本日志中删除这一条吗？</p><button id="keep" class="secondary" type="button">保留</button> <button id="remove" class="danger" type="button">确定删除</button></div>
+    <div id="confirmDelete" hidden><p>删除这条记录？</p><button id="keep" class="secondary" type="button">保留</button> <button id="remove" class="danger" type="button">确定删除</button></div>
     <div class="line" id="editActions"><button id="askDelete" class="plain dangerText" type="button">删除这条</button>
-    <button class="primary push" id="save" type="submit"><svg><use href="#check"/></svg>保存</button></div>
+    <button class="primary push" id="save" type="submit">保存</button></div>
   </form>
 </dialog>
 <dialog id="previewImport" aria-labelledby="importTitle">
-  <div class="line"><h2 id="importTitle">合并到我的日志</h2><button data-close class="icon" aria-label="取消导入"><svg><use href="#close"/></svg></button></div>
-  <p id="importCount"></p><div id="examples"></div><p>已有记录会保留，包括你后来改过的备注。</p>
+  <div class="line"><h2 id="importTitle">合并到我的日志</h2><button data-close class="icon" aria-label="取消导入">关闭</button></div>
+  <p id="importCount"></p><div id="examples"></div><p>已有记录和备注保持不变。</p>
   <p class="error" id="importError" role="alert"></p>
   <div class="line"><button class="secondary" data-close>取消</button><button id="confirmImport" class="primary">确认导入</button></div>
 </dialog>
-<dialog id="notice" aria-labelledby="noticeTitle"><h2 id="noticeTitle">提示</h2><p id="message"></p><button data-close class="primary">知道了</button></dialog>
+<dialog id="notice" aria-labelledby="noticeTitle"><h2 id="noticeTitle">操作未完成</h2><p id="message"></p><button data-close class="primary">关闭</button></dialog>
 <div role="status" id="toast" hidden></div>
 <script type="text/plain" id="workerSource">/*
 https://raw.githubusercontent.com/opencv/opencv/4.12.0/data/haarcascades/haarcascade_frontalface_alt.xml
@@ -1026,14 +1037,6 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     if (text !== undefined) el.textContent = text;
     return el;
   };
-  const icon = name => {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
-    use.setAttribute("href", "#" + name);
-    svg.setAttribute("aria-hidden", "true");
-    svg.append(use);
-    return svg;
-  };
   const today = () => Journal.date(new Date());
   let day = today(), month = day.slice(0, 7), rows = [], diary, active, demo = false, temporary = false;
   let edit, mood, batch, timer, generation = 0, limit = 40, channel;
@@ -1067,6 +1070,7 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
   function go(date) {
     choose(date);
     render();
+    id("date").focus({preventScroll:true});
     if (window.matchMedia("(max-width:740px)").matches) id("overline").scrollIntoView({ block: "start" });
   }
   async function reload() {
@@ -1077,7 +1081,7 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     render();
   }
   function sync() {
-    reload().catch(() => notice("暂时读不到本机日志。请先保留现有页面，备份后再试。"));
+    return reload().catch(() => notice("日志读取失败，备份后重试。"));
   }
 
   function renderCalendar() {
@@ -1120,16 +1124,13 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     if (panel.hidden) return;
     id("weekInfo").textContent = counts.filter(Boolean).length + " 天有记录 · 共 " + total + " 条";
     id("weekBars").replaceChildren();
-    const max = Math.max(...counts);
     for (const [k,d] of week.entries()) {
       const n = counts[k];
       const btn = make("button", "barDay");
       btn.setAttribute("aria-label", d + "，" + n + " 条记录");
       btn.setAttribute("aria-pressed", String(d === selected));
       btn.onclick = () => go(d);
-      const bar = make("span","bar");
-      bar.style.height = (n ? Math.round(35*n/max)+3 : 2) + "px";
-      btn.append(make("span","amount",n || "·"),bar,make("span","",Number(d.slice(5,7))+"/"+Number(d.slice(-2))));
+      btn.append(make("span","amount",String(n)),make("span","",Number(d.slice(5,7))+"/"+Number(d.slice(-2))));
       id("weekBars").append(btn);
     }
   }
@@ -1139,25 +1140,6 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     month = Journal.date(d).slice(0, 7);
     renderCalendar();
   }
-  function face(label) {
-    const forms = {
-      "开心": ["","M5 13q7 11 14 0"], "微笑": ["","M5 13q7 11 14 0"],
-      "惊喜": ["peach","M7 14q5 9 10 0z"], "惊讶": ["peach","M7 14q5 9 10 0z"],
-      "平静": ["mint","M6 15q6 4 12 0"], "低落": ["blue","M7 18q5-6 10 0"],
-      "紧张": ["blue","M7 16l3-2 3 2 4-2"], "生气": ["rose","M7 17l10-1M5 6l4 2m6 0 4-2"],
-          "悲伤": ["blue","M7 18q5-6 10 0"], "害怕": ["blue","M9 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 7l4-2m6 0 4 2"],
-      "厌恶": ["mint","M6 16q2 3 5 0t6 0M6 7l3 1m6 0 3-1"],
-    };
-    const [cls,mouth] = Object.hasOwn(forms,label) ? forms[label] : ["paper","M8 16h8"];
-    const wrap = make("span", "face " + cls);
-    wrap.setAttribute("aria-hidden", "true");
-    if (label === "随记") { wrap.append(icon("pen")); return wrap; }
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    path.setAttribute("d", "M8 9v1.4m8-1.4v1.4" + mouth);
-    svg.append(path); wrap.append(svg); return wrap;
-  }
   function item(row) {
     const btn = make("button", "event");
     const time = make("time", "", row.at.slice(11,16));
@@ -1166,10 +1148,10 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     const body = make("span", "eventText"), name = make("span", "itemName");
     const label = Journal.title(row);
     name.append(make("b", "", label), make("span", "tag " + row.source, details(row)));
-    body.append(name, make("span", row.note ? "note" : "missing", row.note || "补一句当时发生的事…"));
-    const pen = icon("pen");
-    pen.classList.add("editIcon");
-    btn.append(time, face(label), body, pen);
+    body.append(name);
+    if (row.note) body.append(make("span", "note", row.note));
+    btn.dataset.entryId = row.id;
+    btn.append(time, body);
     btn.onclick = () => openEditor(row);
     return btn;
   }
@@ -1178,13 +1160,13 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     const visible = Journal.select(rows, day, query, source.value);
     const isToday = day === today();
     id("demoStrip").hidden = !demo;
-    id("demo").textContent = demo ? "退出示例" : "看看示例";
+    id("demo").hidden = demo;
     id("importButton").disabled = demo;
     id("backup").disabled = demo || !rows.length;
     id("cameraPanel").hidden = demo;
     id("warning").hidden = demo || !temporary;
-    id("local").textContent = demo ? "示例内容只在此页里显示。" :
-      (temporary ? "临时记录只在当前页面保留。" : "保存在这个浏览器。换设备、移动文件或清除浏览器数据前，记得备份整本日志。");
+    id("local").textContent = demo ? "虚构日志" :
+      (temporary ? "临时存储" : "保存在当前浏览器");
     id("overline").textContent = demo ? "示例日志" : (query ? "整本日志" :
       (isToday ? "今天的情绪日志" : day.slice(0, 4) + " 年 · 情绪日志"));
     const date = id("date");
@@ -1201,7 +1183,7 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     for (const row of visible.slice(0, limit)) {
       const when = row.at.slice(0, 10);
       if (query && when !== lastDate) {
-        const link = make("button", "dateLabel", when + " ›");
+        const link = make("button", "dateLabel", when);
         link.onclick = () => go(when);
         list.append(link);
         lastDate = when;
@@ -1212,9 +1194,7 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     id("blank").hidden = !!visible.length;
     id("dayEnd").hidden = query !== "" || !rows.some(row => row.at.startsWith(day));
     const filtered = query || source.value !== "all";
-    id("blankTitle").textContent = filtered ? "没有找到匹配的记录" : (isToday ? "今天，想记下点什么？" : "这一天还没有记录");
-    id("blankNote").textContent = filtered ? "试试换一个词，或查看全部来源。" :
-      (isToday ? "选一种心情，写一句话，或开启自动记录。" : "日历上有小圆点的日期都可以翻看。");
+    id("blankTitle").textContent = filtered ? "没有匹配的记录" : "当天暂无记录";
     id("emptyAction").textContent = filtered ? "清除筛选" : (isToday ? "写下第一笔" : "补一笔");
     id("emptyAction").onclick = () => filtered ? go(day) : openEditor();
     id("jump").value = day;
@@ -1255,7 +1235,7 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     id("editorError").textContent = "";
     id("askDelete").hidden = !row;
     id("original").hidden = !fixed;
-    id("original").textContent = fixed ? "原记录 · " + row.label + (row.score != null ? " " + row.score + "%" : "") + "　可以改成你当时的感受。" : "";
+    id("original").textContent = fixed ? "原记录 · " + row.label + (row.score != null ? " " + row.score + "%" : "") : "";
     const choice = row ? Journal.title(row) : "随记";
     id("feeling").value = Journal.moods.includes(choice) ? "" : choice;
     pick(choice);
@@ -1265,7 +1245,7 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
   }
   id("write").onclick = () => openEditor();
   id("askDelete").onclick = () => { ask(true); id("keep").focus(); };
-  id("keep").onclick = () => ask(false);
+  id("keep").onclick = () => { ask(false); id("askDelete").focus(); };
   id("remove").onclick = () => persist(true);
   id("compose").onsubmit = event => {
     event.preventDefault();
@@ -1275,12 +1255,14 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
   async function persist(remove) {
     if (saving) return;
     saving = true;
+    let stored = false;
+    id("save").disabled = id("remove").disabled = true;
     try {
       let next;
       if (!remove) {
         const note = id("note").value.trim();
         const label = id("feeling").value.trim() || mood || "随记";
-        if (label === "随记" && !note) throw Error("写一句话，或选一个心情。");
+        if (label === "随记" && !note) throw Error("心情和备注至少填一项。");
         if (!edit || edit.source === "manual") {
           const time = id("when").value;
           next = Journal.manual(time.length === 16 ? time + ":00" : time, label, note, edit?.id);
@@ -1290,6 +1272,7 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
         }
       }
       await active.change(next, edit);
+      stored = true;
       changed();
       id("editor").close();
       if (next && !edit) choose(next.at.slice(0, 10));
@@ -1298,12 +1281,21 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
         month = day.slice(0,7);
       }
       await reload();
+      const target = [...id("entries").children].find(button => next && button.dataset.entryId === next.id);
+      (target || id("write")).focus({preventScroll: true});
       say(remove ? "已删除这条记录" : demo ? "已记入示例" : temporary ? "已暂存，请及时备份" : "已记入本机日志");
     } catch (err) {
-      const msg = err.name === "Error" ? err.message : "操作未完成，请检查浏览器的存储空间。";
-      if (id("editor").open) id("editorError").textContent = msg;
+      const msg = stored ? "记录已更新，读取日志失败。" :
+        err.name === "Error" ? err.message : "写入失败，检查存储空间后重试。";
+      if (id("editor").open) {
+        id("editorError").textContent = msg;
+        if (id("confirmDelete").hidden) id("note").focus();
+      }
       else notice(msg);
-    } finally { saving = false; }
+    } finally {
+      saving = false;
+      id("save").disabled = id("remove").disabled = false;
+    }
   }
 
   function download(filename, text, type) {
@@ -1322,19 +1314,21 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
   id("exportDay").onclick = () => download(
     (demo ? "示例-" : "") + day + ".md", Journal.markdown(day, rows), "text/markdown");
   const fileInput = id("importFile");
+  let importVersion = 0;
   id("importButton").onclick = () => fileInput.click();
   fileInput.onchange = async () => {
     const file = fileInput.files[0];
     fileInput.value = "";
     if (!file || demo) return;
+    const request = ++importVersion;
     try {
-      if (file.size > 64 * 1024 * 1024) throw Error("一次可导入 64 MB。请先按日期拆分日志。");
+      if (file.size > 64 * 1024 * 1024) throw Error("文件超过 64 MiB，请按日期拆分。");
       const content = await file.text();
-      if (demo) return;
+      if (demo || request !== importVersion) return;
       const { add, skipped, ignored } = Journal.plan(rows, Journal.read(content));
       batch = add;
-      id("importCount").textContent = "新增 " + add.length + " 条，跳过重复记录 " + skipped +
-        " 条，略过无法识别或属于分析文字的内容 " + ignored + " 行。";
+      id("importCount").textContent = "新增 " + add.length + " 条 · 重复 " + skipped +
+        " 条 · 忽略 " + ignored + " 行";
       id("examples").replaceChildren();
       for (const row of add.slice(0,3)) {
         id("examples").append(make("p", "", row.at.replace("T"," ") + " · " + Journal.title(row) + " · " + details(row)));
@@ -1344,23 +1338,26 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
       id("confirmImport").disabled = !add.length;
       id("previewImport").showModal();
     } catch (err) {
-      notice(err.name === "Error" ? err.message : "文件读取失败，请选择 UTF-8 格式的文本或备份。");
+      if (request === importVersion) notice(err.name === "Error" ? err.message : "读取失败，需要 UTF-8 日志或 JSON 备份。");
     }
   };
   id("previewImport").onclose = () => { batch = null; };
   id("confirmImport").onclick = async () => {
     if (!batch?.length || demo) return;
     const list = batch;
+    let merged = false;
     id("confirmImport").disabled = true;
     try {
       const n = await diary.merge(list);
+      merged = true;
       changed();
       id("previewImport").close();
       choose(list[0].at.slice(0,10));
       await reload();
       say("已合并 " + n + " 条记录");
     } catch {
-      id("importError").textContent = "合并没有完成，请检查浏览器的存储空间。";
+      if (id("previewImport").open) id("importError").textContent = "合并失败，检查存储空间后重试。";
+      else notice(merged ? "已合并，重新读取日志失败。" : "合并失败，检查存储空间后重试。");
       id("confirmImport").disabled = false;
     }
   };
@@ -1369,16 +1366,16 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
   const canvas = make("canvas");
   const isActive = () => camera.running();
   const states = {
-    idle: "开启后，表情有变化时会自动记一笔。画面只在本机处理。",
-    opening: "请在浏览器中允许使用摄像头。",
-    watching: "正在观察表情", away: "请正对镜头", many: "画面里有多张脸，已暂停判断",
-    denied: "没有摄像头权限。允许访问后可以重试，也可以直接写手记。",
-    missing: "没有找到摄像头。连接设备后可以重试。",
-    busy: "摄像头暂时不可用。请关闭占用相机的其他应用再试。",
-    ended: "摄像头连接已中断，请重连后再开启。",
-    hidden: "离开页面时已停止自动记录。回来后可重新开启。",
-    unsaved: "这次表情没有保存。请先备份，检查浏览器存储后再开始。",
-    error: "无法启动检测。请试试最新的桌面浏览器，或用本机启动命令打开。"
+    idle: "仅本机处理 · 不保存画面",
+    opening: "等待摄像头授权",
+    watching: "检测中", away: "未检测到人脸", many: "多张人脸，已暂停",
+    denied: "相机权限被拒绝，授权后重试。",
+    missing: "未找到相机，连接后重试。",
+    busy: "相机被占用，释放后重试。",
+    ended: "相机已断开，重连后重试。",
+    hidden: "页面已切到后台，记录已停止。",
+    unsaved: "保存失败，检查存储空间后重试。",
+    error: "检测启动失败，可从本机服务重试。"
   };
   const camera = createCamera({
     video,
@@ -1412,11 +1409,12 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
       const running = isActive(), show = running && state !== "opening";
       id("preview").hidden = !show;
       id("cameraPanel").classList.toggle("on", running);
-      id("deviceNote").hidden = !running;
+      id("deviceNote").hidden = !show;
       id("power").textContent = running ? "已开启" : "已关闭";
       id("toggleCamera").querySelector("span").textContent = running ? "停止自动记录" : "开始自动记录";
       id("live").textContent = state === "stable" ? "识别到 · " + Journal.expressions[index] : show ? states[state] : "";
-      id("explain").textContent = show ? "表情稳定变化时才记一笔。和真实感受不同，点记录就能更正。" : states[state];
+      id("explain").hidden = show;
+      id("explain").textContent = show ? "" : states[state];
     },
     async append(index) {
       if (document.hidden || demo || !isActive()) return;
@@ -1433,11 +1431,12 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
   };
   id("exitDemo").onclick = id("demo").onclick = () => {
     if (!diary) return;
+    ++importVersion;
     if (isActive()) camera.stop();
     demo = !demo;
     active = demo ? Notebook.memory(Journal.sample(today())) : diary;
     choose(today());
-    sync();
+    sync().then(() => id(demo ? "exitDemo" : "demo").focus());
   };
   const leave = () => { if (isActive()) camera.stop("hidden"); };
   window.addEventListener("pagehide", leave);
@@ -1462,7 +1461,7 @@ if (typeof module !== "undefined") module.exports = { expressionEvents, createCa
     } catch {
       temporary = true;
       active = diary = Notebook.memory();
-      id("warning").textContent = "浏览器没有开放本地存储。本页只能临时记录，关闭前请点「备份整本」。";
+      id("warning").textContent = "本机存储不可用。临时记录关闭后丢失，请先备份。";
       await reload();
     }
     document.querySelector("nav").inert = false;

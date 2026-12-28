@@ -4,9 +4,9 @@
 
 Open the HTML file in a desktop browser. Your day appears as a timeline. You can type a feeling in your own words, add context to a moment, or let the camera record a change in expression.
 
-![Example day with three automatic entries and a handwritten note](demos/journal.png)
+[Sample week](../examples/week.json) · [Legacy text log](../examples/emotion_log.txt)
 
-The interface is in Chinese. Pick **看看示例** to explore a fictional week. **退出示例** brings you back to your own notebook.
+The interface is in Chinese. Pick **示例日志** to explore a fictional week. **退出示例** brings you back to your own notebook.
 
 | I want to… | Choose |
 |---|---|

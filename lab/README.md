@@ -1,6 +1,6 @@
 # EmotiSense Lab
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-306998)](pyproject.toml) [![Reproduction checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml) [![Locked with uv](../docs/badges/uv.svg)](uv.lock) [![FER2013 accuracy](../docs/badges/accuracy.svg)](results.json)
+[`Python 3.12`](pyproject.toml) [`Reproduction checks`](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml) [`Locked with uv`](uv.lock) [`FER2013 accuracy`](results.json)
 
 **Can hand-built image descriptors compete with a pretrained expression classifier?** We combine overlapping gradient histograms and two scales of binary texture patterns in a mirror-invariant kernel. Both training and prediction use NumPy and Pillow. Neural models are optional comparisons.
 
@@ -60,7 +60,7 @@ Expect `PASS · 42 train / 14 test · mirror invariant · synthetic textures onl
 
 The report check verifies all eight confusion matrices, paired counts and the generated HTML. Use `uv run --locked python report.py --from-results` to rebuild the page from the recorded JSON alone. Running without flags assembles a new report from a full experiment. Regenerated timing labels use the local operating system and CPU architecture.
 
-The [per-class chart](docs/expressions.svg) comes from the same JSON file. Run `uv run --locked python chart.py --check` to verify the chart, or drop `--check` to redraw it after updating the results.
+The [per-class comparison](EmotiSense.html#differences) and the archived chart use the same JSON file. Run `uv run --locked python chart.py --check` to verify the chart, or drop `--check` to redraw it after updating the results.
 
 ## Reproduce the main result
 

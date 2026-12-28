@@ -2,20 +2,17 @@
 
 回想今天，上午那次皱眉，是生气，还是在解一道难题？EmotiSense 帮你记下电脑前的表情变化，也让你写下当时真正的感受。过几天再按日期翻回来，你能看到当时发生了什么。
 
-[![EmotiSense checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/ci.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/ci.yml)
-[![Reproduction checks](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml/badge.svg)](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml)
-[![Offline HTML](docs/badges/offline.svg)](EmotiSense.html)
-[![MIT](https://img.shields.io/badge/license-MIT-087f73)](LICENSE)
+[`EmotiSense checks`](https://github.com/YifanLiu-AI/Test2504/actions/workflows/ci.yml)  [`Reproduction checks`](https://github.com/YifanLiu-AI/Test2504/actions/workflows/lab.yml)  [`Offline HTML`](EmotiSense.html)  [`MIT`](LICENSE)
 
 **[下载单文件日志](https://github.com/YifanLiu-AI/Test2504/raw/refs/heads/main/EmotiSense.html)** · [桌面实时识别](docs/application.md) · [日志与分析](docs/log_analysis.md) · [训练自己的模型](docs/training.md) · [镜像核实验](docs/recognition.md) · [English](docs/English.md)
 
-[![示例日志。上午写下了困惑，下午解出题后补了一句如释重负。](docs/demos/journal.png)](examples/week.json)
+[虚构的一周](examples/week.json) · [旧版文字日志](examples/emotion_log.txt)
 
 ## 选一种开始方式
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
-| 现在就记一笔，或翻看以前的日子 | 用桌面浏览器打开 [EmotiSense.html](EmotiSense.html)，点「看看示例」或「记一笔」 |
+| 现在就记一笔，或翻看以前的日子 | 用桌面浏览器打开 [EmotiSense.html](EmotiSense.html)，点「示例日志」或「记一笔」 |
 | 在电脑前持续记录，分析一段时间里的变化 | 用 [Python 桌面程序](src/emotisense/app.py)打开摄像头，在 SQLite 留下每次判断，退出后查看报告 |
 | 把电脑里的历史记录带进日记 | [导入文字日志或转换 SQLite](docs/log_analysis.md)，再给记录补上自己的感受 |
 | 准备训练数据、检测人脸、微调分类器 | [数据集](docs/datasets.md) → [YOLO 和 PyTorch 训练](docs/training.md) → [评估识别效果](docs/recognition.md) |

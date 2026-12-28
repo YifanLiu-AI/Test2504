@@ -7,14 +7,6 @@
     if (text !== undefined) el.textContent = text;
     return el;
   };
-  const icon = name => {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
-    use.setAttribute("href", "#" + name);
-    svg.setAttribute("aria-hidden", "true");
-    svg.append(use);
-    return svg;
-  };
   const today = () => Journal.date(new Date());
   let day = today(), month = day.slice(0, 7), rows = [], diary, active, demo = false, temporary = false;
   let edit, mood, batch, timer, generation = 0, limit = 40, channel;
@@ -48,6 +40,7 @@
   function go(date) {
     choose(date);
     render();
+    id("date").focus({preventScroll:true});
     if (window.matchMedia("(max-width:740px)").matches) id("overline").scrollIntoView({ block: "start" });
   }
   async function reload() {
@@ -58,7 +51,7 @@
     render();
   }
   function sync() {
-    reload().catch(() => notice("暂时读不到本机日志。请先保留现有页面，备份后再试。"));
+    return reload().catch(() => notice("日志读取失败，备份后重试。"));
   }
 
   function renderCalendar() {
@@ -101,16 +94,13 @@
     if (panel.hidden) return;
     id("weekInfo").textContent = counts.filter(Boolean).length + " 天有记录 · 共 " + total + " 条";
     id("weekBars").replaceChildren();
-    const max = Math.max(...counts);
     for (const [k,d] of week.entries()) {
       const n = counts[k];
       const btn = make("button", "barDay");
       btn.setAttribute("aria-label", d + "，" + n + " 条记录");
       btn.setAttribute("aria-pressed", String(d === selected));
       btn.onclick = () => go(d);
-      const bar = make("span","bar");
-      bar.style.height = (n ? Math.round(35*n/max)+3 : 2) + "px";
-      btn.append(make("span","amount",n || "·"),bar,make("span","",Number(d.slice(5,7))+"/"+Number(d.slice(-2))));
+      btn.append(make("span","amount",String(n)),make("span","",Number(d.slice(5,7))+"/"+Number(d.slice(-2))));
       id("weekBars").append(btn);
     }
   }
@@ -120,25 +110,6 @@
     month = Journal.date(d).slice(0, 7);
     renderCalendar();
   }
-  function face(label) {
-    const forms = {
-      "开心": ["","M5 13q7 11 14 0"], "微笑": ["","M5 13q7 11 14 0"],
-      "惊喜": ["peach","M7 14q5 9 10 0z"], "惊讶": ["peach","M7 14q5 9 10 0z"],
-      "平静": ["mint","M6 15q6 4 12 0"], "低落": ["blue","M7 18q5-6 10 0"],
-      "紧张": ["blue","M7 16l3-2 3 2 4-2"], "生气": ["rose","M7 17l10-1M5 6l4 2m6 0 4-2"],
-          "悲伤": ["blue","M7 18q5-6 10 0"], "害怕": ["blue","M9 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 7l4-2m6 0 4 2"],
-      "厌恶": ["mint","M6 16q2 3 5 0t6 0M6 7l3 1m6 0 3-1"],
-    };
-    const [cls,mouth] = Object.hasOwn(forms,label) ? forms[label] : ["paper","M8 16h8"];
-    const wrap = make("span", "face " + cls);
-    wrap.setAttribute("aria-hidden", "true");
-    if (label === "随记") { wrap.append(icon("pen")); return wrap; }
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    path.setAttribute("d", "M8 9v1.4m8-1.4v1.4" + mouth);
-    svg.append(path); wrap.append(svg); return wrap;
-  }
   function item(row) {
     const btn = make("button", "event");
     const time = make("time", "", row.at.slice(11,16));
@@ -147,10 +118,10 @@
     const body = make("span", "eventText"), name = make("span", "itemName");
     const label = Journal.title(row);
     name.append(make("b", "", label), make("span", "tag " + row.source, details(row)));
-    body.append(name, make("span", row.note ? "note" : "missing", row.note || "补一句当时发生的事…"));
-    const pen = icon("pen");
-    pen.classList.add("editIcon");
-    btn.append(time, face(label), body, pen);
+    body.append(name);
+    if (row.note) body.append(make("span", "note", row.note));
+    btn.dataset.entryId = row.id;
+    btn.append(time, body);
     btn.onclick = () => openEditor(row);
     return btn;
   }
@@ -159,13 +130,13 @@
     const visible = Journal.select(rows, day, query, source.value);
     const isToday = day === today();
     id("demoStrip").hidden = !demo;
-    id("demo").textContent = demo ? "退出示例" : "看看示例";
+    id("demo").hidden = demo;
     id("importButton").disabled = demo;
     id("backup").disabled = demo || !rows.length;
     id("cameraPanel").hidden = demo;
     id("warning").hidden = demo || !temporary;
-    id("local").textContent = demo ? "示例内容只在此页里显示。" :
-      (temporary ? "临时记录只在当前页面保留。" : "保存在这个浏览器。换设备、移动文件或清除浏览器数据前，记得备份整本日志。");
+    id("local").textContent = demo ? "虚构日志" :
+      (temporary ? "临时存储" : "保存在当前浏览器");
     id("overline").textContent = demo ? "示例日志" : (query ? "整本日志" :
       (isToday ? "今天的情绪日志" : day.slice(0, 4) + " 年 · 情绪日志"));
     const date = id("date");
@@ -182,7 +153,7 @@
     for (const row of visible.slice(0, limit)) {
       const when = row.at.slice(0, 10);
       if (query && when !== lastDate) {
-        const link = make("button", "dateLabel", when + " ›");
+        const link = make("button", "dateLabel", when);
         link.onclick = () => go(when);
         list.append(link);
         lastDate = when;
@@ -193,9 +164,7 @@
     id("blank").hidden = !!visible.length;
     id("dayEnd").hidden = query !== "" || !rows.some(row => row.at.startsWith(day));
     const filtered = query || source.value !== "all";
-    id("blankTitle").textContent = filtered ? "没有找到匹配的记录" : (isToday ? "今天，想记下点什么？" : "这一天还没有记录");
-    id("blankNote").textContent = filtered ? "试试换一个词，或查看全部来源。" :
-      (isToday ? "选一种心情，写一句话，或开启自动记录。" : "日历上有小圆点的日期都可以翻看。");
+    id("blankTitle").textContent = filtered ? "没有匹配的记录" : "当天暂无记录";
     id("emptyAction").textContent = filtered ? "清除筛选" : (isToday ? "写下第一笔" : "补一笔");
     id("emptyAction").onclick = () => filtered ? go(day) : openEditor();
     id("jump").value = day;
@@ -236,7 +205,7 @@
     id("editorError").textContent = "";
     id("askDelete").hidden = !row;
     id("original").hidden = !fixed;
-    id("original").textContent = fixed ? "原记录 · " + row.label + (row.score != null ? " " + row.score + "%" : "") + "　可以改成你当时的感受。" : "";
+    id("original").textContent = fixed ? "原记录 · " + row.label + (row.score != null ? " " + row.score + "%" : "") : "";
     const choice = row ? Journal.title(row) : "随记";
     id("feeling").value = Journal.moods.includes(choice) ? "" : choice;
     pick(choice);
@@ -246,7 +215,7 @@
   }
   id("write").onclick = () => openEditor();
   id("askDelete").onclick = () => { ask(true); id("keep").focus(); };
-  id("keep").onclick = () => ask(false);
+  id("keep").onclick = () => { ask(false); id("askDelete").focus(); };
   id("remove").onclick = () => persist(true);
   id("compose").onsubmit = event => {
     event.preventDefault();
@@ -256,12 +225,14 @@
   async function persist(remove) {
     if (saving) return;
     saving = true;
+    let stored = false;
+    id("save").disabled = id("remove").disabled = true;
     try {
       let next;
       if (!remove) {
         const note = id("note").value.trim();
         const label = id("feeling").value.trim() || mood || "随记";
-        if (label === "随记" && !note) throw Error("写一句话，或选一个心情。");
+        if (label === "随记" && !note) throw Error("心情和备注至少填一项。");
         if (!edit || edit.source === "manual") {
           const time = id("when").value;
           next = Journal.manual(time.length === 16 ? time + ":00" : time, label, note, edit?.id);
@@ -271,6 +242,7 @@
         }
       }
       await active.change(next, edit);
+      stored = true;
       changed();
       id("editor").close();
       if (next && !edit) choose(next.at.slice(0, 10));
@@ -279,12 +251,21 @@
         month = day.slice(0,7);
       }
       await reload();
+      const target = [...id("entries").children].find(button => next && button.dataset.entryId === next.id);
+      (target || id("write")).focus({preventScroll: true});
       say(remove ? "已删除这条记录" : demo ? "已记入示例" : temporary ? "已暂存，请及时备份" : "已记入本机日志");
     } catch (err) {
-      const msg = err.name === "Error" ? err.message : "操作未完成，请检查浏览器的存储空间。";
-      if (id("editor").open) id("editorError").textContent = msg;
+      const msg = stored ? "记录已更新，读取日志失败。" :
+        err.name === "Error" ? err.message : "写入失败，检查存储空间后重试。";
+      if (id("editor").open) {
+        id("editorError").textContent = msg;
+        if (id("confirmDelete").hidden) id("note").focus();
+      }
       else notice(msg);
-    } finally { saving = false; }
+    } finally {
+      saving = false;
+      id("save").disabled = id("remove").disabled = false;
+    }
   }
 
   function download(filename, text, type) {
@@ -303,19 +284,21 @@
   id("exportDay").onclick = () => download(
     (demo ? "示例-" : "") + day + ".md", Journal.markdown(day, rows), "text/markdown");
   const fileInput = id("importFile");
+  let importVersion = 0;
   id("importButton").onclick = () => fileInput.click();
   fileInput.onchange = async () => {
     const file = fileInput.files[0];
     fileInput.value = "";
     if (!file || demo) return;
+    const request = ++importVersion;
     try {
-      if (file.size > 64 * 1024 * 1024) throw Error("一次可导入 64 MB。请先按日期拆分日志。");
+      if (file.size > 64 * 1024 * 1024) throw Error("文件超过 64 MiB，请按日期拆分。");
       const content = await file.text();
-      if (demo) return;
+      if (demo || request !== importVersion) return;
       const { add, skipped, ignored } = Journal.plan(rows, Journal.read(content));
       batch = add;
-      id("importCount").textContent = "新增 " + add.length + " 条，跳过重复记录 " + skipped +
-        " 条，略过无法识别或属于分析文字的内容 " + ignored + " 行。";
+      id("importCount").textContent = "新增 " + add.length + " 条 · 重复 " + skipped +
+        " 条 · 忽略 " + ignored + " 行";
       id("examples").replaceChildren();
       for (const row of add.slice(0,3)) {
         id("examples").append(make("p", "", row.at.replace("T"," ") + " · " + Journal.title(row) + " · " + details(row)));
@@ -325,23 +308,26 @@
       id("confirmImport").disabled = !add.length;
       id("previewImport").showModal();
     } catch (err) {
-      notice(err.name === "Error" ? err.message : "文件读取失败，请选择 UTF-8 格式的文本或备份。");
+      if (request === importVersion) notice(err.name === "Error" ? err.message : "读取失败，需要 UTF-8 日志或 JSON 备份。");
     }
   };
   id("previewImport").onclose = () => { batch = null; };
   id("confirmImport").onclick = async () => {
     if (!batch?.length || demo) return;
     const list = batch;
+    let merged = false;
     id("confirmImport").disabled = true;
     try {
       const n = await diary.merge(list);
+      merged = true;
       changed();
       id("previewImport").close();
       choose(list[0].at.slice(0,10));
       await reload();
       say("已合并 " + n + " 条记录");
     } catch {
-      id("importError").textContent = "合并没有完成，请检查浏览器的存储空间。";
+      if (id("previewImport").open) id("importError").textContent = "合并失败，检查存储空间后重试。";
+      else notice(merged ? "已合并，重新读取日志失败。" : "合并失败，检查存储空间后重试。");
       id("confirmImport").disabled = false;
     }
   };
@@ -350,16 +336,16 @@
   const canvas = make("canvas");
   const isActive = () => camera.running();
   const states = {
-    idle: "开启后，表情有变化时会自动记一笔。画面只在本机处理。",
-    opening: "请在浏览器中允许使用摄像头。",
-    watching: "正在观察表情", away: "请正对镜头", many: "画面里有多张脸，已暂停判断",
-    denied: "没有摄像头权限。允许访问后可以重试，也可以直接写手记。",
-    missing: "没有找到摄像头。连接设备后可以重试。",
-    busy: "摄像头暂时不可用。请关闭占用相机的其他应用再试。",
-    ended: "摄像头连接已中断，请重连后再开启。",
-    hidden: "离开页面时已停止自动记录。回来后可重新开启。",
-    unsaved: "这次表情没有保存。请先备份，检查浏览器存储后再开始。",
-    error: "无法启动检测。请试试最新的桌面浏览器，或用本机启动命令打开。"
+    idle: "仅本机处理 · 不保存画面",
+    opening: "等待摄像头授权",
+    watching: "检测中", away: "未检测到人脸", many: "多张人脸，已暂停",
+    denied: "相机权限被拒绝，授权后重试。",
+    missing: "未找到相机，连接后重试。",
+    busy: "相机被占用，释放后重试。",
+    ended: "相机已断开，重连后重试。",
+    hidden: "页面已切到后台，记录已停止。",
+    unsaved: "保存失败，检查存储空间后重试。",
+    error: "检测启动失败，可从本机服务重试。"
   };
   const camera = createCamera({
     video,
@@ -393,11 +379,12 @@
       const running = isActive(), show = running && state !== "opening";
       id("preview").hidden = !show;
       id("cameraPanel").classList.toggle("on", running);
-      id("deviceNote").hidden = !running;
+      id("deviceNote").hidden = !show;
       id("power").textContent = running ? "已开启" : "已关闭";
       id("toggleCamera").querySelector("span").textContent = running ? "停止自动记录" : "开始自动记录";
       id("live").textContent = state === "stable" ? "识别到 · " + Journal.expressions[index] : show ? states[state] : "";
-      id("explain").textContent = show ? "表情稳定变化时才记一笔。和真实感受不同，点记录就能更正。" : states[state];
+      id("explain").hidden = show;
+      id("explain").textContent = show ? "" : states[state];
     },
     async append(index) {
       if (document.hidden || demo || !isActive()) return;
@@ -414,11 +401,12 @@
   };
   id("exitDemo").onclick = id("demo").onclick = () => {
     if (!diary) return;
+    ++importVersion;
     if (isActive()) camera.stop();
     demo = !demo;
     active = demo ? Notebook.memory(Journal.sample(today())) : diary;
     choose(today());
-    sync();
+    sync().then(() => id(demo ? "exitDemo" : "demo").focus());
   };
   const leave = () => { if (isActive()) camera.stop("hidden"); };
   window.addEventListener("pagehide", leave);
@@ -443,7 +431,7 @@
     } catch {
       temporary = true;
       active = diary = Notebook.memory();
-      id("warning").textContent = "浏览器没有开放本地存储。本页只能临时记录，关闭前请点「备份整本」。";
+      id("warning").textContent = "本机存储不可用。临时记录关闭后丢失，请先备份。";
       await reload();
     }
     document.querySelector("nav").inert = false;

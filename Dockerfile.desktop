@@ -1,0 +1,13 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/app/.venv/bin:$PATH"
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg libgl1 libglib2.0-0 \
+    && pip install --no-cache-dir uv==0.9.29
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --locked --no-dev --no-cache
+COPY src ./src
+COPY scripts ./scripts
+COPY configs ./configs
+COPY config.yaml main.py ./
+CMD ["python", "main.py"]

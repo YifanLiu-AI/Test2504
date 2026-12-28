@@ -134,6 +134,7 @@ class EmotionDataManager:
         try:
             message = f"{record.format_timestamp()} 检测到高强度情绪：{record.emotion} ({record.probability:.0f}%)"
             
+            self.log_file.parent.mkdir(parents=True, exist_ok=True)
             with open(self.log_file, 'a', encoding='utf-8') as f:
                 f.write(message + '\n')
                 
@@ -223,6 +224,7 @@ class EmotionDataManager:
             content: Content to append
         """
         try:
+            self.log_file.parent.mkdir(parents=True, exist_ok=True)
             with open(self.log_file, 'a', encoding='utf-8') as f:
                 f.write(content + '\n')
         except Exception as e:

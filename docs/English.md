@@ -21,6 +21,14 @@ Camera access is optional. The seven visible expressions are happiness, neutrali
 
 Your notes live in this browser. **Back up before moving the file, switching browsers or clearing browser data.** Keep the JSON private. If temporary storage is indicated, export before closing the page.
 
-To use a stable address, run `uv run --locked python -m journal` from the repository root. The launcher opens `http://127.0.0.1:8765/`. Import a backup to move between the file and local address.
+To use a stable address, run `python -m journal` from the repository root. The launcher opens `http://127.0.0.1:8765/`. Import a backup to move between the file and local address.
 
 The [browser classifier](../lab/browser_model.py) matched 4,329 of 7,178 cropped FER2013 labels. The [larger research classifier](../lab/README.md) matched 4,505. The [raw browser results](../lab/browser-results.json) also include a separate test with simulated framing. These scores measure agreement with image labels. You can always replace a guessed label with your own description.
+
+## Desktop recording and training
+
+From the repository root, run `uv sync --locked` with Python 3.11 and `uv run --locked python main.py doctor` to check the configuration. When you want to start the camera, run `uv run --locked python main.py`. Press Q or Esc to finish. The default eight-class HSEmotion model includes contempt. The page uses a separate seven-class mirror kernel.
+
+SQLite retains each prediction. The text log only includes scores above the configured threshold, 95% by default. Use `uv run --locked python main.py report --mode offline` to regenerate local JSON and Markdown summaries. Optional external analysis is off by default. Use `python -m journal.convert data/emotions.db backup.json` to create a new browser import file.
+
+[Dataset formats](datasets.md) · [YOLO and timm training](training.md) · [Mirror kernel experiments](../lab/README.md)

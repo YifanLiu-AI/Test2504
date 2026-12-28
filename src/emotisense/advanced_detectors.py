@@ -8,18 +8,33 @@ from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 
+from .confidence import ConfidenceThreshold
+
 logger = logging.getLogger(__name__)
 
 
-class HSEmotionDetector:
-    """
-    HSEmotion (EmotiEffLib) - High-Speed Emotion Recognition.
-    
-    State-of-the-art emotion recognition model with:
-    - High accuracy (66%+ on AffectNet)
-    - Fast inference (~60ms on mobile)
-    - Pre-trained on VGGFace2 and AffectNet
-    """
+def _hse_recognizer(runtime: str):
+    """Preserve the original torch installation and the same named HSEmotion models."""
+    if runtime not in {"auto", "torch", "onnx"}:
+        raise ValueError("emotion.hsemotion_runtime must be auto, torch or onnx")
+    if runtime != "torch":
+        try:
+            # The upstream downloader accesses urllib.request through urllib.
+            import urllib.request  # noqa: F401
+
+            from hsemotion_onnx.facial_emotions import HSEmotionRecognizer
+        except ModuleNotFoundError as exc:
+            if runtime == "onnx" or exc.name != "hsemotion_onnx":
+                raise
+        else:
+            return HSEmotionRecognizer
+    from hsemotion.facial_emotions import HSEmotionRecognizer
+
+    return HSEmotionRecognizer
+
+
+class HSEmotionDetector(ConfidenceThreshold):
+    """HSEmotion seven- or eight-class expression recognition."""
     
     def __init__(self, config: Any):
         """
@@ -50,7 +65,9 @@ class HSEmotionDetector:
             return
         
         try:
-            from hsemotion.facial_emotions import HSEmotionRecognizer
+            HSEmotionRecognizer = _hse_recognizer(
+                self.config.get("emotion.hsemotion_runtime", "auto")
+            )
             
             # Use 8-class model by default (can be configured)
             model_name = self.config.get('emotion.hsemotion_model', 'enet_b0_8_best_afew')
@@ -68,7 +85,7 @@ class HSEmotionDetector:
             logger.info("HSEmotion model loaded successfully")
             
         except ImportError:
-            logger.error("HSEmotion library not installed. Install with: pip install hsemotion")
+            logger.error("Install the camera or models extra for the selected HSEmotion runtime.")
             raise
         except Exception as e:
             logger.error(f"Failed to load HSEmotion model: {e}")
@@ -95,7 +112,8 @@ class HSEmotionDetector:
             emotion, scores = self.model.predict_emotions(face_rgb, logits=False)
             
             # Get the top emotion
-            top_emotion_idx = np.argmax(scores)
+            # Multi-task models append valence/arousal after the expression scores.
+            top_emotion_idx = np.argmax(scores[:len(self.emotion_labels)])
             emotion_name = self.emotion_labels[top_emotion_idx]
             confidence = float(scores[top_emotion_idx] * 100)
             
@@ -133,7 +151,7 @@ class HSEmotionDetector:
             return {}
 
 
-class FERDetector:
+class FERDetector(ConfidenceThreshold):
     """
     FER (Facial Expression Recognition) library detector.
     
@@ -158,7 +176,10 @@ class FERDetector:
             return
         
         try:
-            from fer import FER as FERModel
+            try:
+                from fer import FER as FERModel
+            except ImportError:
+                from fer.fer import FER as FERModel
             
             logger.info("Loading FER model...")
             # mtcnn=True uses MTCNN for face detection (more accurate but slower)
@@ -245,7 +266,7 @@ class FERDetector:
             return {}
 
 
-class EnsembleEmotionDetector:
+class EnsembleEmotionDetector(ConfidenceThreshold):
     """
     Ensemble detector that combines multiple models for better accuracy.
     """

@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import timm
-import torch
-from torch import nn
-from torch.optim import AdamW
-from torch.optim.lr_scheduler import CosineAnnealingLR
-from torch.utils.data import DataLoader
-from torchvision import datasets, transforms
+if TYPE_CHECKING:
+    import torch
+    from torch import nn
+    from torch.utils.data import DataLoader
 
 
 def parse_args() -> argparse.Namespace:
@@ -29,7 +27,11 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def evaluate(model: nn.Module, loader: DataLoader, criterion: nn.Module, device: torch.device) -> tuple[float, float]:
+def evaluate(
+    model: nn.Module, loader: DataLoader, criterion: nn.Module, device: torch.device
+) -> tuple[float, float]:
+    import torch
+
     model.eval()
     total_loss = 0.0
     total_correct = 0
@@ -49,19 +51,35 @@ def evaluate(model: nn.Module, loader: DataLoader, criterion: nn.Module, device:
 
 def main() -> None:
     args = parse_args()
+    import timm
+    import torch
+    from torch import nn
+    from torch.optim import AdamW
+    from torch.optim.lr_scheduler import CosineAnnealingLR
+    from torch.utils.data import DataLoader
+    from torchvision import datasets, transforms
+
     args.output.mkdir(parents=True, exist_ok=True)
 
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
 
-    tfm_train = transforms.Compose([
-        transforms.Resize((224, 224)),
-        transforms.RandomHorizontalFlip(),
-        transforms.ToTensor(),
-    ])
+    tfm_train = transforms.Compose(
+        [
+            transforms.Resize((224, 224)),
+            transforms.RandomHorizontalFlip(),
+            transforms.ToTensor(),
+        ]
+    )
     tfm_val = transforms.Compose([transforms.Resize((224, 224)), transforms.ToTensor()])
 
     train_ds = datasets.ImageFolder(args.data_root / "train", transform=tfm_train)
     val_ds = datasets.ImageFolder(args.data_root / "val", transform=tfm_val)
+    if train_ds.class_to_idx != val_ds.class_to_idx:
+        raise ValueError("train/ and val/ must use the same emotion folders")
+    if len(train_ds.classes) != args.num_classes:
+        raise ValueError(
+            f"Found {len(train_ds.classes)} emotion folders, expected {args.num_classes}"
+        )
     train_loader = DataLoader(
         train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers
     )

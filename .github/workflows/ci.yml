@@ -1,4 +1,4 @@
-name: Journal checks
+name: EmotiSense checks
 
 on:
   push:
@@ -33,9 +33,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: python -m pip install uv==0.9.29
-      - run: uv sync --locked
-      - run: uv run --locked python scripts/test.py
-      - run: uv run --locked python scripts/release_bundle.py
+      - run: uv sync --locked --no-default-groups
+      - run: uv run --locked --no-default-groups python scripts/test.py
+      - run: uv run --locked --no-default-groups python scripts/release_bundle.py
       - if: runner.os == 'Linux'
         run: |
           sh scripts/install.sh --check
@@ -58,7 +58,7 @@ jobs:
         run: docker compose logs
       - if: always()
         run: docker compose down
-  legacy:
+  desktop:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -69,4 +69,26 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install uv==0.9.29
-      - run: uv run --no-project --with pytest==8.4.2 --with pyyaml==6.0.3 --with python-dotenv==1.2.1 python -m pytest -q tests
+      - run: uv run --locked --no-default-groups --extra dev python -m pytest -q tests
+      - name: Check the installed camera pipeline with an empty image and no device
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --locked python main.py doctor
+          uv run --locked python - <<'PY'
+          import inspect
+          import numpy as np
+          from emotisense.advanced_detectors import _hse_recognizer
+          from emotisense.app import EmotionDetectionApp
+          from emotisense.config import Config
+          from emotisense.detector import FaceDetector, create_emotion_detector
+
+          config = Config("config.yaml")
+          faces = FaceDetector(config)
+          assert not faces.eye_cascade.empty() and not faces.face_cascade.empty()
+          assert faces.detect_faces(np.zeros((360, 640), dtype=np.uint8)) == []
+          assert callable(EmotionDetectionApp.run)
+          model = _hse_recognizer("onnx")
+          inspect.signature(model.predict_emotions).bind(None, None, logits=False)
+          assert type(create_emotion_detector(config)).__name__ == "HSEmotionDetector"
+          PY

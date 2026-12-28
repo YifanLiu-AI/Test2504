@@ -35,6 +35,7 @@ emotion:
   # HSEmotion specific settings
   # Available models: enet_b0_8_best_afew, enet_b0_8_best_vgaf, enet_b2_8, enet_b0_7, enet_b2_7
   hsemotion_model: 'enet_b0_8_best_afew'
+  hsemotion_runtime: 'auto'  # onnx (camera), torch (original models), or auto
 
   # FER specific settings
   fer_use_mtcnn: false  # Use MTCNN for face detection in FER (slower but more accurate)

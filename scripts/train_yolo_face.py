@@ -5,8 +5,6 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from ultralytics import YOLO
-
 """
 Notes:
 - Any Ultralytics-compatible checkpoint can be passed via --model.
@@ -32,6 +30,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    from ultralytics import YOLO
+
     args.project.mkdir(parents=True, exist_ok=True)
 
     model = YOLO(args.model)

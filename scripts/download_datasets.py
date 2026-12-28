@@ -5,8 +5,6 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from huggingface_hub import snapshot_download
-
 DEFAULT_DATASETS = {
     "fer2013": "mrm8488/fer2013",
     "raf_db": "andyp192/raf-db",
@@ -38,6 +36,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
+    from huggingface_hub import snapshot_download
+
     repo_id = args.repo_id or DEFAULT_DATASETS[args.preset]
     local_dir = args.local_dir / repo_id.split("/")[-1]
     local_dir.mkdir(parents=True, exist_ok=True)
@@ -47,8 +47,6 @@ def main() -> None:
         repo_type=args.repo_type,
         local_dir=str(local_dir),
         token=args.token,
-        local_dir_use_symlinks=False,
-        resume_download=True,
     )
 
     print(f"Downloaded {repo_id} -> {local_dir}")

@@ -40,7 +40,7 @@ def serve(port: int = 8765) -> ThreadingHTTPServer:
     return server
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--port", type=int, default=8765, help="Local port. Keep it stable for the same notebook."
@@ -49,7 +49,7 @@ def main() -> None:
     parser.add_argument(
         "--check", action="store_true", help="Verify the page and exit without starting a server"
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("Choose a port from 1 to 65535")
     verify()

@@ -1,10 +1,11 @@
-"""Package the journal from an explicit allowlist. Use Python 3.10+."""
+"""Package the offline journal and the reproducible desktop source separately."""
 
 from __future__ import annotations
 
 import gzip
 import hashlib
 import io
+import subprocess
 import sys
 import tarfile
 import zipfile
@@ -57,9 +58,22 @@ def build(root=ROOT):
     }
 
 
+def source_archives(root=ROOT):
+    """Use the committed release tree only, never local journals or untracked files."""
+    if not (root / ".git").exists():
+        return {}
+    base = f"emotisense-{__version__}-source"
+    files = {}
+    for fmt in ("zip", "tar.gz"):
+        files[f"{base}.{fmt}"] = subprocess.check_output(
+            ["git", "archive", f"--format={fmt}", f"--prefix={base}/", "HEAD"], cwd=root
+        )
+    return files
+
+
 if __name__ == "__main__":
     verify()
-    files = build()
+    files = {**build(), **source_archives()}
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     checks = []
@@ -67,4 +81,6 @@ if __name__ == "__main__":
         (dist / filename).write_bytes(payload)
         checks.append(f"{hashlib.sha256(payload).hexdigest()}  {filename}\n")
         print(filename)
-    (dist / "SHA256SUMS").write_bytes("".join(checks).encode())
+    manifest = "".join(checks).encode()
+    (dist / "SHA256SUMS").write_bytes(manifest)
+    (dist / f"emotisense-{__version__}.sha256").write_bytes(manifest)

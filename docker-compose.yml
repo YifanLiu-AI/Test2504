@@ -1,5 +1,5 @@
 services:
-  emotisense:
+  journal:
     build: .
     ports:
       - "127.0.0.1:8765:8080"
@@ -11,3 +11,17 @@ services:
     read_only: true
     cap_drop: ["ALL"]
     security_opt: ["no-new-privileges:true"]
+
+  emotisense:
+    profiles: ["desktop"]
+    build:
+      context: .
+      dockerfile: Dockerfile.desktop
+    image: emotisense:latest
+    working_dir: /app
+    environment:
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data
+      - ./outputs:/app/outputs

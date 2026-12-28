@@ -8,8 +8,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from deepface import DeepFace
 
+from .confidence import ConfidenceThreshold
 from .config import Config
 
 logger = logging.getLogger(__name__)
@@ -147,7 +147,7 @@ class FaceDetector:
         self.last_face_rect = None
 
 
-class EmotionDetector:
+class EmotionDetector(ConfidenceThreshold):
     """Handles emotion detection using DeepFace."""
     
     def __init__(self, config: Config):
@@ -158,6 +158,9 @@ class EmotionDetector:
             config: Configuration instance
         """
         self.config = config
+        from deepface import DeepFace
+
+        self.deepface = DeepFace
         self.emotion_model = None
         self.anger_threshold = config.get('emotion.anger_threshold', 50)
         
@@ -173,7 +176,7 @@ class EmotionDetector:
         """
         try:
             # Analyze emotion using DeepFace
-            result = DeepFace.analyze(
+            result = self.deepface.analyze(
                 face_img,
                 actions=['emotion'],
                 enforce_detection=False,
@@ -199,17 +202,3 @@ class EmotionDetector:
         except Exception as e:
             logger.error(f"Emotion analysis error: {e}")
             return ('Unknown', 0.0)
-    
-    def is_high_confidence(self, confidence: float) -> bool:
-        """
-        Check if emotion confidence is high enough to log.
-        
-        Args:
-            confidence: Confidence percentage
-            
-        Returns:
-            True if confidence exceeds threshold
-        """
-        threshold = self.config.get('emotion.high_confidence_threshold', 95)
-        return confidence > threshold
-

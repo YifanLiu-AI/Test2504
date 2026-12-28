@@ -9,16 +9,16 @@
 | 工作 | 环境 | 入口 |
 |---|---|---|
 | 记日志 | 桌面浏览器 | 仓库根目录的 `EmotiSense.html` |
-| 构建与检查 | Python 3.10–3.14、根目录 [uv.lock](../uv.lock)、Node.js 22+ | `uv run --locked python scripts/test.py` |
-| 复现实验 | Python 3.12、[lab/uv.lock](../lab/uv.lock) | 在 `lab/` 内运行 `uv run --locked python demo.py` |
-| 旧版检测器 | Python 3.11、[legacy/](../legacy/) 的可选依赖 | [迁移说明](application.md) |
+| 构建与检查 | Python 3.10–3.14、根目录 [uv.lock](../uv.lock)、Node.js 22+ | `uv run --locked --no-default-groups python scripts/test.py` |
+| 复现实验 | Python 3.12、[lab/uv.lock](../lab/uv.lock) | 在 `lab/` 内运行 `uv run --locked --no-default-groups python demo.py` |
+| 桌面检测与报告 | Python 3.11、根目录锁文件和可选模型 | [运行说明](application.md) |
 
 ```bash
-uv sync --locked
-uv run --locked python -m journal --check
-uv run --locked python -m journal.build
-uv run --locked python scripts/test.py
-uv run --locked python -m journal
+uv sync --locked --no-default-groups
+uv run --locked --no-default-groups python -m journal --check
+uv run --locked --no-default-groups python -m journal.build
+uv run --locked --no-default-groups python scripts/test.py
+uv run --locked --no-default-groups python -m journal
 ```
 
 macOS 和 Linux 也可用 `sh scripts/install.sh --check` 做快速自检。Windows 可以直接执行上面的 uv 命令。页面不需要 npm 依赖。
@@ -28,10 +28,10 @@ macOS 和 Linux 也可用 `sh scripts/install.sh --check` 做快速自检。Wind
 在仓库根目录运行这条命令，检查配置、SQLite 写入和报告导出。无需安装旧版界面或启动摄像头。
 
 ```bash
-uv run --no-project --python 3.12 --with pytest==8.4.2 --with pyyaml==6.0.3 --with python-dotenv==1.2.1 python -B -m pytest -p no:cacheprovider -q tests
+uv run --locked --no-default-groups --extra dev python -B -m pytest -p no:cacheprovider -q tests
 ```
 
-预期看到 `6 passed`。每个用例使用自己的临时目录，跳过本地 `.env`，生成的日志、数据库和报告都留在测试目录内。重复执行两次，报告里的样例仍然只有一条。
+测试用合成帧验证八类表情、文字阈值、退出报告和网页导入，用模拟后端检查训练参数与检查点。每个用例使用自己的临时目录，跳过本地 `.env`，生成的日志、数据库和报告都留在测试目录内。
 
 ## 文件放在哪里？
 
@@ -55,7 +55,7 @@ journal/
 1. 运行 `python scripts/test.py`，覆盖七类变化、错误恢复、保存冲突、备份往返和压缩包内容。用 `make check` 额外执行格式检查与 v3 迁移测试。
 2. 打开单文件，写一条自定义感受，刷新后搜索。导入旧日志样例两次，检查第二次不会新增。更正记录，再导出当天和整本。
 3. 需要实际相机时，在本人授权的设备测试不同光线、角度和说话动作。确认离开、拒绝授权和切换标签页都能正常停止。记录误记和漏记的情况即可。
-4. 运行 `uv run --locked python scripts/release_bundle.py`。`dist/` 中会有独立页面、ZIP、tar.gz 和 SHA-256 校验文件。压缩包由明确的文件清单生成。
+4. 运行 `uv run --locked --no-default-groups python scripts/release_bundle.py`。`dist/` 中会有独立页面、ZIP、tar.gz 和 SHA-256 校验文件。网页包使用明确的文件清单。从 Git 工作树打包时，另附 `HEAD` 的源码归档，提交前的本地改动不在源码包中。
 
 ## 改动检测参数时
 

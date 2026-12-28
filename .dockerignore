@@ -1,3 +1,15 @@
 **
 !EmotiSense.html
 !Dockerfile
+!Dockerfile.desktop
+!pyproject.toml
+!uv.lock
+!README.md
+!config.yaml
+!main.py
+!configs/
+!configs/**/*.yaml
+!src/
+!src/**/*.py
+!scripts/
+!scripts/*.py

@@ -50,3 +50,10 @@ backup*.json
 *.onnx
 *.npz
 **/models/
+
+# Training data and local checkpoints
+data/raw/
+data/processed/
+runs/
+*.pt
+*.pth

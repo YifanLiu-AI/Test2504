@@ -6,8 +6,6 @@ Handles DeepSeek API integration for emotion trend analysis.
 import logging
 from typing import List, Optional
 
-import requests
-
 from .config import Config
 
 logger = logging.getLogger(__name__)
@@ -54,6 +52,8 @@ class EmotionAnalyzer:
             logger.info("No log lines to analyze")
             return None
         
+        import requests
+
         try:
             # Prepare request
             headers = {

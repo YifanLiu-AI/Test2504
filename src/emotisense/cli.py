@@ -4,15 +4,19 @@ from __future__ import annotations
 
 import argparse
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from .config import Config
+if TYPE_CHECKING:
+    from .config import Config
 
 logger = logging.getLogger(__name__)
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="EmotiSense 产品 CLI")
+    parser = argparse.ArgumentParser(
+        description="EmotiSense · 缺省打开实时检测，记录到 SQLite 和文字日志。",
+        epilog="离线网页日志可用 python -m journal，数据和训练命令见 docs/training.md。",
+    )
     parser.add_argument("--config", type=str, default=None, help="Path to config.yaml")
 
     subparsers = parser.add_subparsers(dest="command")
@@ -22,11 +26,15 @@ def _build_parser() -> argparse.ArgumentParser:
     doctor_parser.add_argument("--check-camera", action="store_true", help="检查摄像头可用性")
 
     report_parser = subparsers.add_parser("report", help="从现有日志/数据库生成报告")
-    report_parser.add_argument("--mode", type=str, default="offline", choices=["offline", "realtime"])
+    report_parser.add_argument(
+        "--mode", type=str, default="offline", choices=["offline", "realtime"]
+    )
     return parser
 
 
 def _load_config(config_path: str | None) -> Config:
+    from .config import Config
+
     return Config(config_path) if config_path else Config()
 
 
@@ -78,9 +86,28 @@ def run_cli(argv: list[str] | None = None) -> int:
     return 1
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     try:
-        exit_code = run_cli()
+        exit_code = run_cli(argv)
+    except ModuleNotFoundError as exc:
+        if exc.name in {"yaml", "dotenv", "requests"}:
+            raise SystemExit(f"缺少 {exc.name}。请在项目根目录运行 uv sync --locked。") from exc
+        if exc.name in {
+            "cv2",
+            "numpy",
+            "hsemotion",
+            "hsemotion_onnx",
+            "torch",
+            "fer",
+            "deepface",
+            "tensorflow",
+            "timm",
+        }:
+            raise SystemExit(
+                f"缺少 {exc.name}。默认检测器使用 uv run --locked --python 3.11 "
+                "--extra camera python main.py run。其他模型使用 --extra models。"
+            ) from exc
+        raise
     except KeyboardInterrupt:
         logger.info("Interrupted by user")
         exit_code = 130

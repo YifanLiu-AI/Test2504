@@ -1,53 +1,35 @@
-.PHONY: sync run build test legacy-test lint check release-bundle docker-build docker-run
-.PHONY: sync-train doctor report download-data download-data-hf train-face finetune-emotion format
+.PHONY: sync sync-train run journal build test test-desktop test-journal legacy-test lint check
+.PHONY: doctor doctor-camera report download-data download-data-hf train-face finetune-emotion format
+.PHONY: release-bundle docker-build docker-run docker-journal
 
-UV = uv run --locked
-V3 = uv run --project legacy --python 3.11
-TRAIN = $(V3) --extra train
-RUFF = uvx ruff@0.17.8
+UV = uv run --locked --python 3.11
+BASE = $(UV) --no-default-groups
+TRAIN = $(BASE) --extra train
+RUFF = $(BASE) --extra dev ruff
 
 sync:
-	uv sync --locked
+	uv sync --locked --python 3.11
+
+sync-train:
+	uv sync --locked --python 3.11 --extra train --extra models --extra dev
 
 run:
-	$(UV) python -m journal
+	$(UV) python main.py
+
+journal:
+	$(BASE) python -m journal
 
 build:
-	$(UV) python -m journal.build
-
-test:
-	$(UV) python scripts/test.py
-
-legacy-test:
-	uv run --no-project --python 3.11 --with pytest==8.4.2 --with pyyaml==6.0.3 --with python-dotenv==1.2.1 python -m pytest -q tests
-
-lint:
-	$(RUFF) check main.py journal scripts src tests
-	$(RUFF) format --check main.py journal scripts/import_cascades.py scripts/release_bundle.py scripts/test.py
-
-format:
-	$(RUFF) format main.py journal scripts/import_cascades.py scripts/release_bundle.py scripts/test.py
-
-check: test lint legacy-test
-
-release-bundle: test
-	$(UV) python scripts/release_bundle.py
-
-docker-build:
-	docker compose build
-
-docker-run:
-	docker compose up --build
-
-# Optional v3 runtime and training scripts
-sync-train:
-	uv sync --project legacy --python 3.11 --extra train --extra models --extra dev
+	$(BASE) python -m journal.build
 
 doctor:
-	$(V3) python main.py doctor
+	$(BASE) python main.py doctor
+
+doctor-camera:
+	$(UV) python main.py doctor --check-camera
 
 report:
-	$(V3) python main.py report --mode offline
+	$(BASE) python main.py report --mode offline
 
 download-data:
 	$(TRAIN) python scripts/download_datasets.py --preset fer2013 --local-dir data/raw
@@ -60,3 +42,34 @@ train-face:
 
 finetune-emotion:
 	$(TRAIN) python scripts/finetune_emotion.py --data-root data/processed/emotion_cls --device cuda
+
+test-desktop:
+	$(BASE) --extra dev python -m pytest -q tests
+
+legacy-test: test-desktop
+
+test-journal:
+	$(BASE) python scripts/test.py
+
+test: test-desktop test-journal
+
+lint:
+	$(RUFF) check main.py journal scripts src tests
+	$(RUFF) format --check main.py journal scripts/import_cascades.py scripts/release_bundle.py scripts/test.py
+
+format:
+	$(RUFF) format main.py journal scripts src tests
+
+check: test lint
+
+release-bundle: test
+	$(BASE) python scripts/release_bundle.py
+
+docker-build:
+	docker compose build emotisense
+
+docker-run:
+	docker compose run --rm emotisense
+
+docker-journal:
+	docker compose up --build --wait journal
